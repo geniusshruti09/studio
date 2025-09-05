@@ -1,0 +1,187 @@
+
+"use client";
+
+import { useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import { Bar, BarChart, CartesianGrid, XAxis, YAxis, ResponsiveContainer } from 'recharts';
+import { Button } from '@/components/ui/button';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
+import { Badge } from '@/components/ui/badge';
+import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from '@/components/ui/chart';
+import { predictMarketPrices, type PredictMarketPricesOutput } from '@/ai/flows/predict-market-prices';
+import { Loader2 } from 'lucide-react';
+import { Skeleton } from '@/components/ui/skeleton';
+import { format } from 'date-fns';
+
+const formSchema = z.object({
+  crop: z.string().min(1, 'Crop name is required.'),
+  location: z.string().min(1, 'Location is required.'),
+});
+
+const chartConfig = {
+  price: {
+    label: 'Price (₹)',
+    color: 'hsl(var(--primary))',
+  },
+} satisfies ChartConfig;
+
+export default function MarketPredictorClient() {
+  const [loading, setLoading] = useState(false);
+  const [result, setResult] = useState<PredictMarketPricesOutput | null>(null);
+
+  const form = useForm<z.infer<typeof formSchema>>({
+    resolver: zodResolver(formSchema),
+    defaultValues: {
+      crop: 'Tomato',
+      location: 'Bhubaneswar Mandi',
+    },
+  });
+
+  async function onSubmit(values: z.infer<typeof formSchema>) {
+    setLoading(true);
+    setResult(null);
+    const prediction = await predictMarketPrices(values);
+    setResult(prediction);
+    setLoading(false);
+  }
+
+  const formattedData = result?.predictions.map(p => ({
+    ...p,
+    day: format(new Date(p.day), 'MMM d'),
+  }));
+
+  return (
+    <div className="space-y-8">
+      <Card className="max-w-2xl mx-auto">
+        <CardHeader>
+          <CardTitle>Get Price Forecast</CardTitle>
+        </CardHeader>
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)}>
+            <CardContent className="grid sm:grid-cols-2 gap-4">
+              <FormField
+                control={form.control}
+                name="crop"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Crop</FormLabel>
+                    <FormControl>
+                      <Input placeholder="e.g., Potato" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="location"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Location (Mandi)</FormLabel>
+                    <FormControl>
+                      <Input placeholder="e.g., Cuttack Mandi" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </CardContent>
+            <CardFooter>
+              <Button type="submit" disabled={loading}>
+                {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                Predict Prices
+              </Button>
+            </CardFooter>
+          </form>
+        </Form>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>7-Day Price Forecast</CardTitle>
+          <CardDescription>
+            {result ? result.summary : 'Predictions will appear here.'}
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          {loading && <Skeleton className="h-[250px] w-full" />}
+          {result && formattedData && (
+            <>
+              <ChartContainer config={chartConfig} className="h-[250px] w-full">
+                <BarChart accessibilityLayer data={formattedData}>
+                  <CartesianGrid vertical={false} />
+                  <XAxis
+                    dataKey="day"
+                    tickLine={false}
+                    tickMargin={10}
+                    axisLine={false}
+                  />
+                  <YAxis
+                    tickLine={false}
+                    axisLine={false}
+                    tickMargin={10}
+                    width={30}
+                  />
+                  <ChartTooltip
+                    cursor={false}
+                    content={<ChartTooltipContent />}
+                  />
+                  <Bar dataKey="price" fill="var(--color-price)" radius={8} />
+                </BarChart>
+              </ChartContainer>
+
+              <div className="mt-6">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Day</TableHead>
+                      <TableHead className="text-right">Predicted Price (per kg)</TableHead>
+                      <TableHead className="text-right">Advice</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {result.predictions.map((p) => (
+                      <TableRow key={p.day}>
+                        <TableCell className="font-medium">{format(new Date(p.day), 'EEEE, MMM d')}</TableCell>
+                        <TableCell className="text-right">₹{p.price.toFixed(2)}</TableCell>
+                        <TableCell className="text-right">
+                          <Badge variant={p.advice === 'sell' ? 'default' : 'secondary'} className={p.advice === 'sell' ? 'bg-green-600' : 'bg-amber-500'}>
+                            {p.advice}
+                          </Badge>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
+            </>
+          )}
+          {!loading && !result && (
+            <div className="flex items-center justify-center h-[250px]">
+              <p className="text-muted-foreground">Enter a crop and location to see predictions.</p>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
