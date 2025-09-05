@@ -1,4 +1,5 @@
 
+import DashboardCarousel from '@/components/dashboard-carousel';
 import WeatherWidget from '@/components/weather-widget';
 import SoilHealthPassport from '@/components/soil-health-passport';
 import QuickActions from '@/components/quick-actions';
@@ -7,6 +8,7 @@ import CommunityPreview from '@/components/community-preview';
 export default function DashboardPage() {
   return (
     <div className="space-y-6">
+      <DashboardCarousel />
       <div>
         <h1 className="text-2xl md:text-3xl font-bold font-headline text-foreground">
           Welcome, Farmer John!

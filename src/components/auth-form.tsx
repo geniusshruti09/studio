@@ -70,7 +70,7 @@ const AuthForm = () => {
               {!otpSent ? (
                 <div className="space-y-2">
                   <Label htmlFor="phone-login">Phone Number</Label>
-                  <Input id="phone-login" type="tel" placeholder="+91 98765 43210" required />
+                  <Input id="phone-login" type="tel" placeholder="Enter Your Phone Number" required />
                 </div>
               ) : (
                 <div className="space-y-2">
@@ -91,11 +91,11 @@ const AuthForm = () => {
             <CardContent className="space-y-4 pt-6">
               <div className="space-y-2">
                 <Label htmlFor="name">Full Name</Label>
-                <Input id="name" placeholder="John Doe" required />
+                <Input id="name" placeholder="Enter Your Name" required />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="phone-register">Phone Number</Label>
-                <Input id="phone-register" type="tel" placeholder="+91 98765 43210" required />
+                <Input id="phone-register" type="tel" placeholder="Enter Your Phone Number" required />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="location">Village / Location</Label>
