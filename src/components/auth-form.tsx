@@ -30,13 +30,9 @@ const AuthForm = () => {
   const [otp, setOtp] = useState('');
   const [confirmationResult, setConfirmationResult] = useState<ConfirmationResult | null>(null);
 
-  useEffect(() => {
-    // This is intentional. We need to re-render reCAPTCHA when language changes.
-  }, [language]);
-
-  useEffect(() => {
-    if (isConfigured && app && typeof window !== 'undefined' && !window.recaptchaVerifier) {
-      const auth = getAuth(app);
+  const getRecaptchaVerifier = () => {
+    const auth = getAuth(app!);
+    if (!window.recaptchaVerifier) {
       window.recaptchaVerifier = new RecaptchaVerifier(auth, 'recaptcha-container', {
         'size': 'invisible',
         'callback': (response: any) => {
@@ -44,7 +40,16 @@ const AuthForm = () => {
         }
       });
     }
-  }, [language]);
+    return window.recaptchaVerifier;
+  }
+
+  useEffect(() => {
+    // This effect is to ensure reCAPTCHA is available on first render
+    // and re-renders if the language changes, which might affect its display.
+    if (isConfigured && app && typeof window !== 'undefined') {
+      getRecaptchaVerifier();
+    }
+  }, [language, isConfigured]);
 
   const handleSendOtp = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -58,12 +63,10 @@ const AuthForm = () => {
 
     try {
       const auth = getAuth(app);
-      if (!window.recaptchaVerifier) {
-        throw new Error("Recaptcha not initialized");
-      }
+      const verifier = getRecaptchaVerifier();
       // Ensure E.164 format, but assume Indian numbers for simplicity
       const formattedPhoneNumber = phoneNumber.startsWith('+91') ? phoneNumber : `+91${phoneNumber}`;
-      const result = await signInWithPhoneNumber(auth, formattedPhoneNumber, window.recaptchaVerifier);
+      const result = await signInWithPhoneNumber(auth, formattedPhoneNumber, verifier);
       setConfirmationResult(result);
       setOtpSent(true);
       toast({
@@ -217,3 +220,5 @@ const AuthForm = () => {
 };
 
 export default AuthForm;
+
+    
