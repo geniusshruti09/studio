@@ -16,7 +16,7 @@ import {
 const carouselItems = [
   {
     image: "https://picsum.photos/seed/farmer/1200/400",
-    imageHint: "farmer in field",
+    imageHint: "farmer field",
     tip: "Grow smarter with AI crop insights",
   },
   {
