@@ -23,33 +23,25 @@ const GoogleIcon = (props: React.SVGProps<SVGSVGElement>) => (
 const AuthForm = () => {
   const router = useRouter();
   const { toast } = useToast();
-  const { t, language } = useLanguage();
+  const { t } = useLanguage();
   const [otpSent, setOtpSent] = useState(false);
   const [loading, setLoading] = useState(false);
   const [phoneNumber, setPhoneNumber] = useState('');
   const [otp, setOtp] = useState('');
   const [confirmationResult, setConfirmationResult] = useState<ConfirmationResult | null>(null);
 
-  const getRecaptchaVerifier = () => {
-    const auth = getAuth(app!);
-    if (!window.recaptchaVerifier) {
+  useEffect(() => {
+    if (isConfigured && app && typeof window !== 'undefined' && !window.recaptchaVerifier) {
+      const auth = getAuth(app);
       window.recaptchaVerifier = new RecaptchaVerifier(auth, 'recaptcha-container', {
         'size': 'invisible',
         'callback': (response: any) => {
           // reCAPTCHA solved, allow signInWithPhoneNumber.
         }
       });
+      window.recaptchaVerifier.render();
     }
-    return window.recaptchaVerifier;
-  }
-
-  useEffect(() => {
-    // This effect is to ensure reCAPTCHA is available on first render
-    // and re-renders if the language changes, which might affect its display.
-    if (isConfigured && app && typeof window !== 'undefined') {
-      getRecaptchaVerifier();
-    }
-  }, [language, isConfigured]);
+  }, [isConfigured, app]);
 
   const handleSendOtp = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -63,7 +55,10 @@ const AuthForm = () => {
 
     try {
       const auth = getAuth(app);
-      const verifier = getRecaptchaVerifier();
+      const verifier = window.recaptchaVerifier;
+      if (!verifier) {
+        throw new Error("Recaptcha verifier not initialized");
+      }
       // Ensure E.164 format, but assume Indian numbers for simplicity
       const formattedPhoneNumber = phoneNumber.startsWith('+91') ? phoneNumber : `+91${phoneNumber}`;
       const result = await signInWithPhoneNumber(auth, formattedPhoneNumber, verifier);
@@ -220,5 +215,3 @@ const AuthForm = () => {
 };
 
 export default AuthForm;
-
-    
