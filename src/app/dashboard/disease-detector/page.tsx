@@ -1,15 +1,19 @@
 
+"use client";
+
 import DiseaseDetectorClient from './client';
+import { useLanguage } from '@/contexts/language-context';
 
 export default function DiseaseDetectorPage() {
+  const { t } = useLanguage();
   return (
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl md:text-3xl font-bold font-headline text-foreground">
-          Plant Disease Detector
+          {t('diseaseDetectorTitle')}
         </h1>
         <p className="text-muted-foreground">
-          Upload a photo of a plant to detect diseases and get cure recommendations.
+          {t('diseaseDetectorDesc')}
         </p>
       </div>
       <DiseaseDetectorClient />

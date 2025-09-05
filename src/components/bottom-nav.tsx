@@ -5,16 +5,18 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Home, LineChart, Users, User, Sprout } from 'lucide-react';
 import { cn } from '@/lib/utils';
-
-const navItems = [
-  { href: '/dashboard', label: 'Home', icon: Home },
-  { href: '/dashboard/market-predictor', label: 'Market', icon: LineChart },
-  { href: '/dashboard/community', label: 'Community', icon: Users },
-  { href: '/dashboard/profile', label: 'Profile', icon: User },
-];
+import { useLanguage } from '@/contexts/language-context';
 
 const BottomNav = () => {
   const pathname = usePathname();
+  const { t } = useLanguage();
+
+  const navItems = [
+    { href: '/dashboard', label: t('home'), icon: Home },
+    { href: '/dashboard/market-predictor', label: t('market'), icon: LineChart },
+    { href: '/dashboard/community', label: t('community'), icon: Users },
+    { href: '/dashboard/profile', label: t('profile'), icon: User },
+  ];
 
   return (
     <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-card border-t z-40">

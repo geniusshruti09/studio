@@ -1,4 +1,6 @@
 
+"use client";
+
 import Link from 'next/link';
 import { Bell } from 'lucide-react';
 
@@ -6,8 +8,10 @@ import Logo from './logo';
 import LanguageSwitcher from './language-switcher';
 import UserAvatar from './user-avatar';
 import { Button } from './ui/button';
+import { useLanguage } from '@/contexts/language-context';
 
 const Header = () => {
+  const { t } = useLanguage();
   return (
     <header className="fixed top-0 left-0 right-0 z-40 bg-card/80 backdrop-blur-sm border-b">
       <div className="container mx-auto px-4 h-16 flex items-center justify-between">
@@ -20,7 +24,7 @@ const Header = () => {
           </div>
           <Button variant="ghost" size="icon">
             <Bell className="h-5 w-5" />
-            <span className="sr-only">Notifications</span>
+            <span className="sr-only">{t('notifications')}</span>
           </Button>
           <UserAvatar />
         </div>

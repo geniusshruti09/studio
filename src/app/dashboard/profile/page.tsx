@@ -6,9 +6,11 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { User, MapPin, Phone, LogOut } from 'lucide-react';
+import { useLanguage } from '@/contexts/language-context';
 
 export default function ProfilePage() {
   const router = useRouter();
+  const { t } = useLanguage();
 
   const handleLogout = () => {
     router.push('/');
@@ -18,10 +20,10 @@ export default function ProfilePage() {
     <div className="max-w-md mx-auto space-y-6">
        <div>
         <h1 className="text-2xl md:text-3xl font-bold font-headline text-foreground">
-          My Profile
+          {t('myProfile')}
         </h1>
         <p className="text-muted-foreground">
-          View and manage your account details.
+          {t('manageAccount')}
         </p>
       </div>
       <Card>
@@ -47,7 +49,7 @@ export default function ProfilePage() {
           </div>
           <Button onClick={handleLogout} variant="outline" className="w-full mt-4">
             <LogOut className="mr-2 h-4 w-4" />
-            Logout
+            {t('logout')}
           </Button>
         </CardContent>
       </Card>

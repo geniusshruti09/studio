@@ -31,22 +31,24 @@ import { predictMarketPrices, type PredictMarketPricesOutput } from '@/ai/flows/
 import { Loader2 } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { format } from 'date-fns';
+import { useLanguage } from '@/contexts/language-context';
 
 const formSchema = z.object({
   crop: z.string().min(1, 'Crop name is required.'),
   location: z.string().min(1, 'Location is required.'),
 });
 
-const chartConfig = {
-  price: {
-    label: 'Price (₹)',
-    color: 'hsl(var(--primary))',
-  },
-} satisfies ChartConfig;
-
 export default function MarketPredictorClient() {
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<PredictMarketPricesOutput | null>(null);
+  const { t, language } = useLanguage();
+
+  const chartConfig = {
+    price: {
+      label: t('priceINR'),
+      color: 'hsl(var(--primary))',
+    },
+  } satisfies ChartConfig;
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -73,7 +75,7 @@ export default function MarketPredictorClient() {
     <div className="space-y-8">
       <Card className="max-w-2xl mx-auto">
         <CardHeader>
-          <CardTitle>Get Price Forecast</CardTitle>
+          <CardTitle>{t('getPriceForecast')}</CardTitle>
         </CardHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)}>
@@ -83,7 +85,7 @@ export default function MarketPredictorClient() {
                 name="crop"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Crop</FormLabel>
+                    <FormLabel>{t('crop')}</FormLabel>
                     <FormControl>
                       <Input placeholder="e.g., Potato" {...field} />
                     </FormControl>
@@ -96,7 +98,7 @@ export default function MarketPredictorClient() {
                 name="location"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Location (Mandi)</FormLabel>
+                    <FormLabel>{t('mandiLocation')}</FormLabel>
                     <FormControl>
                       <Input placeholder="e.g., Cuttack Mandi" {...field} />
                     </FormControl>
@@ -108,7 +110,7 @@ export default function MarketPredictorClient() {
             <CardFooter>
               <Button type="submit" disabled={loading}>
                 {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                Predict Prices
+                {t('predictPrices')}
               </Button>
             </CardFooter>
           </form>
@@ -117,9 +119,9 @@ export default function MarketPredictorClient() {
 
       <Card>
         <CardHeader>
-          <CardTitle>7-Day Price Forecast</CardTitle>
+          <CardTitle>{t('sevenDayForecast')}</CardTitle>
           <CardDescription>
-            {result ? result.summary : 'Predictions will appear here.'}
+            {result ? result.summary : t('predictionsAppearHere')}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -153,9 +155,9 @@ export default function MarketPredictorClient() {
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead>Day</TableHead>
-                      <TableHead className="text-right">Predicted Price (per kg)</TableHead>
-                      <TableHead className="text-right">Advice</TableHead>
+                      <TableHead>{t('day')}</TableHead>
+                      <TableHead className="text-right">{t('predictedPrice')}</TableHead>
+                      <TableHead className="text-right">{t('advice')}</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -165,7 +167,7 @@ export default function MarketPredictorClient() {
                         <TableCell className="text-right">₹{p.price.toFixed(2)}</TableCell>
                         <TableCell className="text-right">
                           <Badge variant={p.advice === 'sell' ? 'default' : 'secondary'} className={p.advice === 'sell' ? 'bg-green-600' : 'bg-amber-500'}>
-                            {p.advice}
+                            {t(p.advice)}
                           </Badge>
                         </TableCell>
                       </TableRow>
@@ -177,7 +179,7 @@ export default function MarketPredictorClient() {
           )}
           {!loading && !result && (
             <div className="flex items-center justify-center h-[250px]">
-              <p className="text-muted-foreground">Enter a crop and location to see predictions.</p>
+              <p className="text-muted-foreground">{t('enterCropAndLocation')}</p>
             </div>
           )}
         </CardContent>

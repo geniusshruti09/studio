@@ -6,6 +6,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
 import { Bar, BarChart, LabelList, RadialBar, RadialBarChart } from 'recharts';
 import type { ChartConfig } from '@/components/ui/chart';
+import { useLanguage } from '@/contexts/language-context';
 
 const chartData = [{ month: 'january', desktop: 78 }];
 
@@ -17,11 +18,12 @@ const chartConfig = {
 } satisfies ChartConfig;
 
 const SoilHealthPassport = () => {
+  const { t } = useLanguage();
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Soil Health Passport</CardTitle>
-        <CardDescription>Overall score based on recent tests.</CardDescription>
+        <CardTitle>{t('soilHealthPassport')}</CardTitle>
+        <CardDescription>{t('overallScore')}</CardDescription>
       </CardHeader>
       <CardContent className="flex items-center justify-center">
         <ChartContainer
@@ -66,10 +68,10 @@ const SoilHealthPassport = () => {
       </CardContent>
       <CardFooter className="flex-col items-start gap-2 text-sm">
         <div className="flex gap-2 font-medium leading-none">
-          Tip: Add organic compost to improve score.
+          {t('tipSoil')}
         </div>
         <div className="leading-none text-muted-foreground">
-          Based on N, P, K levels.
+          {t('basedOnNPK')}
         </div>
       </CardFooter>
     </Card>

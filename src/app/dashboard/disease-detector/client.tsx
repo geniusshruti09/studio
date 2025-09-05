@@ -18,6 +18,7 @@ import { detectPlantDisease, type DetectPlantDiseaseOutput } from '@/ai/flows/de
 import { Loader2, Upload, Leaf, ShieldPlus, AlertTriangle } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useToast } from '@/hooks/use-toast';
+import { useLanguage } from '@/contexts/language-context';
 
 export default function DiseaseDetectorClient() {
   const [loading, setLoading] = useState(false);
@@ -26,6 +27,7 @@ export default function DiseaseDetectorClient() {
   const [file, setFile] = useState<File | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
+  const { t } = useLanguage();
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const selectedFile = event.target.files?.[0];
@@ -43,8 +45,8 @@ export default function DiseaseDetectorClient() {
     if (!file || !preview) {
       toast({
         variant: 'destructive',
-        title: 'No file selected',
-        description: 'Please select an image file to analyze.',
+        title: t('noFileSelected'),
+        description: t('selectFileToAnalyze'),
       });
       return;
     }
@@ -58,8 +60,8 @@ export default function DiseaseDetectorClient() {
     } catch (error) {
       toast({
         variant: 'destructive',
-        title: 'Analysis Failed',
-        description: 'Something went wrong. Please try again.',
+        title: t('analysisFailed'),
+        description: t('tryAgain'),
       });
       console.error(error);
     } finally {
@@ -71,16 +73,16 @@ export default function DiseaseDetectorClient() {
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
       <Card>
         <CardHeader>
-          <CardTitle>Upload Plant Photo</CardTitle>
-          <CardDescription>Choose a clear photo of the affected plant leaf.</CardDescription>
+          <CardTitle>{t('uploadPlantPhoto')}</CardTitle>
+          <CardDescription>{t('uploadPlantPhotoDesc')}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="plant-photo">Photo</Label>
+            <Label htmlFor="plant-photo">{t('photo')}</Label>
             <Input id="plant-photo" type="file" accept="image/*" onChange={handleFileChange} ref={fileInputRef} className="hidden" />
             <Button variant="outline" onClick={() => fileInputRef.current?.click()} className="w-full">
               <Upload className="mr-2 h-4 w-4" />
-              Choose File
+              {t('chooseFile')}
             </Button>
           </div>
           {preview && (
@@ -92,15 +94,15 @@ export default function DiseaseDetectorClient() {
         <CardFooter>
           <Button onClick={handleSubmit} disabled={loading || !file}>
             {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-            Detect Disease
+            {t('detectDisease')}
           </Button>
         </CardFooter>
       </Card>
 
       <Card>
         <CardHeader>
-          <CardTitle>AI Diagnosis</CardTitle>
-          <CardDescription>Analysis results from our AI expert.</CardDescription>
+          <CardTitle>{t('aiDiagnosis')}</CardTitle>
+          <CardDescription>{t('aiDiagnosisDesc')}</CardDescription>
         </CardHeader>
         <CardContent>
           {loading && (
@@ -117,14 +119,14 @@ export default function DiseaseDetectorClient() {
                   <div className="flex items-center gap-3 text-destructive">
                     <div className="p-2 bg-destructive/10 rounded-md"><AlertTriangle className="h-6 w-6" /></div>
                     <div>
-                      <h3 className="font-semibold">Disease Detected</h3>
+                      <h3 className="font-semibold">{t('diseaseDetected')}</h3>
                       <p className="font-bold">{result.diseaseName}</p>
                     </div>
                   </div>
                   <div className="flex items-start gap-3">
                     <div className="p-2 bg-primary/10 rounded-md"><ShieldPlus className="h-6 w-6 text-primary" /></div>
                     <div>
-                      <h3 className="font-semibold">Suggested Cure</h3>
+                      <h3 className="font-semibold">{t('suggestedCure')}</h3>
                       <p className="text-muted-foreground">{result.cure}</p>
                     </div>
                   </div>
@@ -133,8 +135,8 @@ export default function DiseaseDetectorClient() {
                 <div className="flex items-center gap-3 text-primary">
                   <div className="p-2 bg-primary/10 rounded-md"><Leaf className="h-6 w-6" /></div>
                   <div>
-                    <h3 className="font-semibold">No Disease Detected</h3>
-                    <p className="text-muted-foreground">The plant appears to be healthy.</p>
+                    <h3 className="font-semibold">{t('noDiseaseDetected')}</h3>
+                    <p className="text-muted-foreground">{t('plantAppearsHealthy')}</p>
                   </div>
                 </div>
               )}
@@ -142,7 +144,7 @@ export default function DiseaseDetectorClient() {
           )}
           {!loading && !result && (
             <p className="text-muted-foreground text-center py-10">
-              Your diagnosis will appear here.
+              {t('diagnosisAppearsHere')}
             </p>
           )}
         </CardContent>

@@ -1,40 +1,45 @@
 
+"use client";
+
 import Link from 'next/link';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Sprout, ScanLine, LineChart, Droplets, Bug } from 'lucide-react';
-
-const actions = [
-  {
-    title: 'Crop Recommendations',
-    href: '/dashboard/crop-recommendation',
-    icon: Sprout,
-    description: 'AI-driven crop suggestions',
-  },
-  {
-    title: 'Disease Detector',
-    href: '/dashboard/disease-detector',
-    icon: ScanLine,
-    description: 'Identify plant diseases',
-  },
-  {
-    title: 'Market Predictor',
-    href: '/dashboard/market-predictor',
-    icon: LineChart,
-    description: 'Forecast market prices',
-  },
-  {
-    title: 'Smart Irrigation',
-    href: '#',
-    icon: Droplets,
-    description: 'Watering advice (coming soon)',
-  },
-];
+import { useLanguage } from '@/contexts/language-context';
 
 const QuickActions = () => {
+  const { t } = useLanguage();
+
+  const actions = [
+    {
+      title: t('cropRecommendations'),
+      href: '/dashboard/crop-recommendation',
+      icon: Sprout,
+      description: t('aiDrivenSuggestions'),
+    },
+    {
+      title: t('diseaseDetector'),
+      href: '/dashboard/disease-detector',
+      icon: ScanLine,
+      description: t('identifyPlantDiseases'),
+    },
+    {
+      title: t('marketPredictor'),
+      href: '/dashboard/market-predictor',
+      icon: LineChart,
+      description: t('forecastMarketPrices'),
+    },
+    {
+      title: t('smartIrrigation'),
+      href: '#',
+      icon: Droplets,
+      description: t('wateringAdvice'),
+    },
+  ];
+
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Quick Actions</CardTitle>
+        <CardTitle>{t('quickActions')}</CardTitle>
       </CardHeader>
       <CardContent>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">

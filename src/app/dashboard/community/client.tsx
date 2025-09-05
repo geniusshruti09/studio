@@ -10,6 +10,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Languages, Loader2, Send, ImagePlus } from 'lucide-react';
 import { translateCommunityPost } from '@/ai/flows/translate-community-posts';
 import { useToast } from '@/hooks/use-toast';
+import { useLanguage } from '@/contexts/language-context';
 
 const initialPosts = [
   {
@@ -52,19 +53,36 @@ type Post = typeof initialPosts[0];
 export default function CommunityClient() {
   const [posts, setPosts] = useState(initialPosts);
   const { toast } = useToast();
+  const { t } = useLanguage();
+  const [showTranslated, setShowTranslated] = useState<{[key: number]: boolean}>({});
 
-  const handleTranslate = async (postId: number, text: string) => {
+  const handleTranslate = async (postId: number, text: string, targetLanguage: string) => {
+    const currentPost = posts.find(p => p.id === postId);
+    if (!currentPost) return;
+
+    // Toggle showing original vs translated
+    if (currentPost.translatedText) {
+      setShowTranslated(prev => ({...prev, [postId]: !prev[postId]}));
+      return;
+    }
+
     setPosts(posts.map(p => p.id === postId ? { ...p, isTranslating: true } : p));
     try {
-      const result = await translateCommunityPost({ text, targetLanguage: 'en' });
+      const result = await translateCommunityPost({ text, targetLanguage });
       setPosts(posts.map(p => p.id === postId ? { ...p, translatedText: result.translatedText, isTranslating: false } : p));
+      setShowTranslated(prev => ({...prev, [postId]: true}));
     } catch (error) {
-      toast({ variant: 'destructive', title: 'Translation failed' });
+      toast({ variant: 'destructive', title: t('translationFailed') });
       setPosts(posts.map(p => p.id === postId ? { ...p, isTranslating: false } : p));
     }
   };
   
-  const PostCard = ({ post }: { post: Post }) => (
+  const PostCard = ({ post }: { post: Post }) => {
+    const displayTranslateButton = post.language !== 'en';
+    const textToShow = showTranslated[post.id] ? post.translatedText : post.originalText;
+    const buttonText = showTranslated[post.id] ? t('showOriginal') : t('translateToEnglish');
+
+    return (
     <Card>
       <CardHeader className="flex flex-row gap-3 space-y-0">
         <Avatar>
@@ -77,7 +95,7 @@ export default function CommunityClient() {
         </div>
       </CardHeader>
       <CardContent className="space-y-4">
-        <p>{post.translatedText || post.originalText}</p>
+        <p>{textToShow}</p>
         {post.image && (
           <Image
             src={post.image}
@@ -90,22 +108,22 @@ export default function CommunityClient() {
         )}
       </CardContent>
       <CardFooter className="flex justify-between">
-        {post.language !== 'en' && (
-          <Button variant="ghost" size="sm" onClick={() => handleTranslate(post.id, post.originalText)} disabled={post.isTranslating}>
+        {displayTranslateButton && (
+          <Button variant="ghost" size="sm" onClick={() => handleTranslate(post.id, post.originalText, 'en')} disabled={post.isTranslating}>
             {post.isTranslating ? (
               <Loader2 className="mr-2 h-4 w-4 animate-spin" />
             ) : (
               <Languages className="mr-2 h-4 w-4" />
             )}
-            {post.translatedText ? 'Show Original' : 'Translate to English'}
+            {buttonText}
           </Button>
         )}
         <div className="flex-grow"></div>
-        <Button variant="ghost" size="sm">Like</Button>
-        <Button variant="ghost" size="sm">Comment</Button>
+        <Button variant="ghost" size="sm">{t('like')}</Button>
+        <Button variant="ghost" size="sm">{t('comment')}</Button>
       </CardFooter>
     </Card>
-  );
+  )};
 
   return (
     <div className="max-w-2xl mx-auto space-y-6">
@@ -116,7 +134,7 @@ export default function CommunityClient() {
               <AvatarImage src="https://picsum.photos/100" alt="Farmer John" />
               <AvatarFallback>FJ</AvatarFallback>
             </Avatar>
-            <Textarea placeholder="Share what's on your mind, Farmer John..." className="flex-grow" />
+            <Textarea placeholder={t('shareYourMind')} className="flex-grow" />
           </div>
         </CardHeader>
         <CardFooter className="flex justify-between">
@@ -124,7 +142,7 @@ export default function CommunityClient() {
             <ImagePlus className="h-5 w-5" />
           </Button>
           <Button>
-            <Send className="mr-2 h-4 w-4" /> Post
+            <Send className="mr-2 h-4 w-4" /> {t('post')}
           </Button>
         </CardFooter>
       </Card>

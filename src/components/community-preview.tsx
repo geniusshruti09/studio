@@ -1,10 +1,13 @@
 
+"use client";
+
 import Link from 'next/link';
 import Image from 'next/image';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { ArrowRight } from 'lucide-react';
+import { useLanguage } from '@/contexts/language-context';
 
 const posts = [
   {
@@ -24,16 +27,17 @@ const posts = [
 ];
 
 const CommunityPreview = () => {
+  const { t } = useLanguage();
   return (
     <Card>
       <CardHeader className="flex flex-row items-center justify-between">
         <div>
-            <CardTitle>Community</CardTitle>
-            <CardDescription>Latest from fellow farmers.</CardDescription>
+            <CardTitle>{t('community')}</CardTitle>
+            <CardDescription>{t('latestFromFarmers')}</CardDescription>
         </div>
         <Button variant="ghost" size="sm" asChild>
           <Link href="/dashboard/community">
-            View all <ArrowRight className="ml-2 h-4 w-4" />
+            {t('viewAll')} <ArrowRight className="ml-2 h-4 w-4" />
           </Link>
         </Button>
       </CardHeader>

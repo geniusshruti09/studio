@@ -19,6 +19,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { recommendCrops, type CropRecommendationOutput } from '@/ai/flows/crop-recommendation';
 import { Loader2, Trees, DollarSign, Package } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useLanguage } from '@/contexts/language-context';
 
 const formSchema = z.object({
   weatherConditions: z.string().min(1, 'Weather conditions are required.'),
@@ -29,6 +30,7 @@ const formSchema = z.object({
 export default function CropRecommendationClient() {
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<CropRecommendationOutput | null>(null);
+  const { t } = useLanguage();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -51,8 +53,8 @@ export default function CropRecommendationClient() {
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
       <Card>
         <CardHeader>
-          <CardTitle>Enter Details</CardTitle>
-          <CardDescription>Provide the following information for an accurate recommendation.</CardDescription>
+          <CardTitle>{t('enterDetails')}</CardTitle>
+          <CardDescription>{t('enterDetailsDesc')}</CardDescription>
         </CardHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)}>
@@ -62,7 +64,7 @@ export default function CropRecommendationClient() {
                 name="weatherConditions"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Weather Conditions</FormLabel>
+                    <FormLabel>{t('weatherConditions')}</FormLabel>
                     <FormControl>
                       <Input placeholder="e.g., Sunny, 30°C, 70% humidity" {...field} />
                     </FormControl>
@@ -75,7 +77,7 @@ export default function CropRecommendationClient() {
                 name="soilHealth"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Soil Health</FormLabel>
+                    <FormLabel>{t('soilHealth')}</FormLabel>
                     <FormControl>
                       <Input placeholder="e.g., Loamy soil, pH 6.5" {...field} />
                     </FormControl>
@@ -88,7 +90,7 @@ export default function CropRecommendationClient() {
                 name="farmerLocation"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Location</FormLabel>
+                    <FormLabel>{t('location')}</FormLabel>
                     <FormControl>
                       <Input placeholder="e.g., Cuttack, Odisha" {...field} />
                     </FormControl>
@@ -100,7 +102,7 @@ export default function CropRecommendationClient() {
             <CardFooter>
               <Button type="submit" disabled={loading}>
                 {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                Get Recommendation
+                {t('getRecommendation')}
               </Button>
             </CardFooter>
           </form>
@@ -109,8 +111,8 @@ export default function CropRecommendationClient() {
       
       <Card>
         <CardHeader>
-          <CardTitle>AI Recommendation</CardTitle>
-          <CardDescription>Our AI suggests the following crops for you.</CardDescription>
+          <CardTitle>{t('aiRecommendation')}</CardTitle>
+          <CardDescription>{t('aiRecommendationDesc')}</CardDescription>
         </CardHeader>
         <CardContent>
           {loading && (
@@ -126,21 +128,21 @@ export default function CropRecommendationClient() {
               <div className="flex items-center gap-3">
                 <div className="p-2 bg-primary/10 rounded-md"><Trees className="h-6 w-6 text-primary" /></div>
                 <div>
-                  <h3 className="font-semibold">Recommended Crops</h3>
+                  <h3 className="font-semibold">{t('recommendedCrops')}</h3>
                   <p className="text-muted-foreground">{result.recommendedCrops}</p>
                 </div>
               </div>
               <div className="flex items-center gap-3">
                 <div className="p-2 bg-primary/10 rounded-md"><Package className="h-6 w-6 text-primary" /></div>
                 <div>
-                  <h3 className="font-semibold">Expected Yield</h3>
+                  <h3 className="font-semibold">{t('expectedYield')}</h3>
                   <p className="text-muted-foreground">{result.expectedYield}</p>
                 </div>
               </div>
               <div className="flex items-center gap-3">
                 <div className="p-2 bg-primary/10 rounded-md"><DollarSign className="h-6 w-6 text-primary" /></div>
                 <div>
-                  <h3 className="font-semibold">Estimated Profit</h3>
+                  <h3 className="font-semibold">{t('estimatedProfit')}</h3>
                   <p className="text-muted-foreground">{result.estimatedProfit}</p>
                 </div>
               </div>
@@ -148,7 +150,7 @@ export default function CropRecommendationClient() {
           )}
           {!loading && !result && (
             <p className="text-muted-foreground text-center py-10">
-              Your crop recommendations will appear here.
+              {t('recommendationsAppearHere')}
             </p>
           )}
         </CardContent>

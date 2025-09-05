@@ -1,6 +1,9 @@
 
+"use client";
+
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Sun, Cloud, CloudRain, CloudDrizzle, CloudSun } from 'lucide-react';
+import { useLanguage } from '@/contexts/language-context';
 
 const forecast = [
   { day: 'Tue', Icon: CloudSun, temp: '28°' },
@@ -11,10 +14,11 @@ const forecast = [
 ];
 
 const WeatherWidget = () => {
+  const { t } = useLanguage();
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Today's Weather</CardTitle>
+        <CardTitle>{t('todaysWeather')}</CardTitle>
       </CardHeader>
       <CardContent>
         <div className="flex flex-col sm:flex-row items-start sm:items-center gap-6">
@@ -22,8 +26,8 @@ const WeatherWidget = () => {
             <Sun className="w-16 h-16 text-accent" />
             <div>
               <div className="text-5xl font-bold">30°C</div>
-              <div className="text-muted-foreground">Clear Skies</div>
-              <div className="text-sm text-muted-foreground">Rainfall Chance: 5%</div>
+              <div className="text-muted-foreground">{t('clearSkies')}</div>
+              <div className="text-sm text-muted-foreground">{t('rainfallChance')}</div>
             </div>
           </div>
           <div className="flex-1 w-full border-t sm:border-t-0 sm:border-l pt-6 sm:pt-0 sm:pl-6">

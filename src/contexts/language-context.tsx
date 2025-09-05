@@ -39,6 +39,114 @@ const translations: Translations = {
     english: 'English',
     hindi: 'हिंदी (Hindi)',
     odia: 'ଓଡ଼ିଆ (Odia)',
+
+    // Dashboard
+    welcome: "Welcome, Farmer John!",
+    farmOverview: "Here's your farm's overview for today.",
+
+    // Weather Widget
+    todaysWeather: "Today's Weather",
+    clearSkies: "Clear Skies",
+    rainfallChance: "Rainfall Chance: 5%",
+
+    // Quick Actions
+    quickActions: "Quick Actions",
+    cropRecommendations: "Crop Recommendations",
+    aiDrivenSuggestions: "AI-driven crop suggestions",
+    diseaseDetector: "Disease Detector",
+    identifyPlantDiseases: "Identify plant diseases",
+    marketPredictor: "Market Predictor",
+    forecastMarketPrices: "Forecast market prices",
+    smartIrrigation: "Smart Irrigation",
+    wateringAdvice: "Watering advice (coming soon)",
+
+    // Soil Health Passport
+    soilHealthPassport: "Soil Health Passport",
+    overallScore: "Overall score based on recent tests.",
+    tipSoil: "Tip: Add organic compost to improve score.",
+    basedOnNPK: "Based on N, P, K levels.",
+
+    // Community Preview
+    community: "Community",
+    latestFromFarmers: "Latest from fellow farmers.",
+    viewAll: "View all",
+
+    // Header
+    notifications: "Notifications",
+    myAccount: "My Account",
+    profile: "Profile",
+    logout: "Log out",
+
+    // Bottom Nav
+    home: "Home",
+    market: "Market",
+    
+    // Crop Recommendation Page
+    cropRecommendationTitle: "Crop Recommendation",
+    cropRecommendationDesc: "Get AI-powered recommendations for the best crops to plant.",
+    enterDetails: "Enter Details",
+    enterDetailsDesc: "Provide the following information for an accurate recommendation.",
+    weatherConditions: "Weather Conditions",
+    soilHealth: "Soil Health",
+    getRecommendation: "Get Recommendation",
+    aiRecommendation: "AI Recommendation",
+    aiRecommendationDesc: "Our AI suggests the following crops for you.",
+    recommendedCrops: "Recommended Crops",
+    expectedYield: "Expected Yield",
+    estimatedProfit: "Estimated Profit",
+    recommendationsAppearHere: "Your crop recommendations will appear here.",
+    
+    // Disease Detector Page
+    diseaseDetectorTitle: "Plant Disease Detector",
+    diseaseDetectorDesc: "Upload a photo of a plant to detect diseases and get cure recommendations.",
+    uploadPlantPhoto: "Upload Plant Photo",
+    uploadPlantPhotoDesc: "Choose a clear photo of the affected plant leaf.",
+    photo: "Photo",
+    chooseFile: "Choose File",
+    detectDisease: "Detect Disease",
+    aiDiagnosis: "AI Diagnosis",
+    aiDiagnosisDesc: "Analysis results from our AI expert.",
+    diseaseDetected: "Disease Detected",
+    suggestedCure: "Suggested Cure",
+    noDiseaseDetected: "No Disease Detected",
+    plantAppearsHealthy: "The plant appears to be healthy.",
+    diagnosisAppearsHere: "Your diagnosis will appear here.",
+    noFileSelected: "No file selected",
+    selectFileToAnalyze: "Please select an image file to analyze.",
+    analysisFailed: "Analysis Failed",
+    tryAgain: "Something went wrong. Please try again.",
+
+    // Market Predictor Page
+    marketPredictorTitle: "Market Price Predictor",
+    marketPredictorDesc: "Get 7-day price forecasts for your crops at local mandis.",
+    getPriceForecast: "Get Price Forecast",
+    crop: "Crop",
+    mandiLocation: "Location (Mandi)",
+    predictPrices: "Predict Prices",
+    sevenDayForecast: "7-Day Price Forecast",
+    predictionsAppearHere: "Predictions will appear here.",
+    priceINR: "Price (₹)",
+    day: "Day",
+    predictedPrice: "Predicted Price (per kg)",
+    advice: "Advice",
+    sell: "Sell",
+    hold: "Hold",
+    enterCropAndLocation: "Enter a crop and location to see predictions.",
+    
+    // Community Page
+    communityTitle: "Farmer Community",
+    communityDesc: "Connect with other farmers, share tips, and get advice.",
+    shareYourMind: "Share what's on your mind, Farmer John...",
+    post: "Post",
+    translateToEnglish: "Translate to English",
+    showOriginal: "Show Original",
+    translationFailed: "Translation failed",
+    like: "Like",
+    comment: "Comment",
+
+    // Profile Page
+    myProfile: "My Profile",
+    manageAccount: "View and manage your account details.",
   },
   hi: {
     login: 'लॉग इन करें',
@@ -64,6 +172,114 @@ const translations: Translations = {
     english: 'English',
     hindi: 'हिंदी (Hindi)',
     odia: 'ଓଡ଼ିଆ (Odia)',
+
+    // Dashboard
+    welcome: "नमस्ते, किसान जॉन!",
+    farmOverview: "आज के लिए आपके खेत का अवलोकन यहाँ है।",
+
+    // Weather Widget
+    todaysWeather: "आज का मौसम",
+    clearSkies: "साफ आसमान",
+    rainfallChance: "बारिश की संभावना: 5%",
+
+    // Quick Actions
+    quickActions: "त्वरित कार्रवाई",
+    cropRecommendations: "फसल अनुशंसा",
+    aiDrivenSuggestions: "एआई-संचालित फसल सुझाव",
+    diseaseDetector: "रोग पहचानकर्ता",
+    identifyPlantDiseases: "पौधों के रोगों की पहचान करें",
+    marketPredictor: "बाजार भविष्यवक्ता",
+    forecastMarketPrices: "बाजार की कीमतों का पूर्वानुमान",
+    smartIrrigation: "स्मार्ट सिंचाई",
+    wateringAdvice: "पानी देने की सलाह (जल्द आ रहा है)",
+
+    // Soil Health Passport
+    soilHealthPassport: "मृदा स्वास्थ्य पासपोर्ट",
+    overallScore: "हाल के परीक्षणों पर आधारित कुल स्कोर।",
+    tipSoil: "सुझाव: स्कोर सुधारने के लिए जैविक खाद डालें।",
+    basedOnNPK: "N, P, K स्तरों पर आधारित।",
+
+    // Community Preview
+    community: "समुदाय",
+    latestFromFarmers: "अन्य किसानों से नवीनतम।",
+    viewAll: "सभी देखें",
+
+    // Header
+    notifications: "सूचनाएं",
+    myAccount: "मेरा खाता",
+    profile: "प्रोफ़ाइल",
+    logout: "लॉग आउट",
+
+    // Bottom Nav
+    home: "होम",
+    market: "बाजार",
+
+    // Crop Recommendation Page
+    cropRecommendationTitle: "फसल अनुशंसा",
+    cropRecommendationDesc: "रोपने के लिए सर्वोत्तम फसलों के लिए एआई-संचालित सिफारिशें प्राप्त करें।",
+    enterDetails: "विवरण दर्ज करें",
+    enterDetailsDesc: "एक सटीक सिफारिश के लिए निम्नलिखित जानकारी प्रदान करें।",
+    weatherConditions: "मौसम की स्थिति",
+    soilHealth: "मिट्टी का स्वास्थ्य",
+    getRecommendation: "सिफारिश प्राप्त करें",
+    aiRecommendation: "एआई सिफारिश",
+    aiRecommendationDesc: "हमारा एआई आपके लिए निम्नलिखित फसलों का सुझाव देता है।",
+    recommendedCrops: "अनुशंसित फसलें",
+    expectedYield: "अपेक्षित उपज",
+    estimatedProfit: "अनुमानित लाभ",
+    recommendationsAppearHere: "आपकी फसल की सिफारिशें यहां दिखाई देंगी।",
+
+    // Disease Detector Page
+    diseaseDetectorTitle: "पादप रोग पहचानकर्ता",
+    diseaseDetectorDesc: "बीमारियों का पता लगाने और इलाज की सिफारिशें प्राप्त करने के लिए पौधे की एक तस्वीर अपलोड करें।",
+    uploadPlantPhoto: "पौधे की तस्वीर अपलोड करें",
+    uploadPlantPhotoDesc: "प्रभावित पौधे के पत्ते की एक स्पष्ट तस्वीर चुनें।",
+    photo: "तस्वीर",
+    chooseFile: "फ़ाइल चुनें",
+    detectDisease: "रोग का पता लगाएं",
+    aiDiagnosis: "एआई निदान",
+    aiDiagnosisDesc: "हमारे एआई विशेषज्ञ से विश्लेषण के परिणाम।",
+    diseaseDetected: "रोग का पता चला",
+    suggestedCure: "सुझाया गया इलाज",
+    noDiseaseDetected: "कोई रोग नहीं मिला",
+    plantAppearsHealthy: "पौधा स्वस्थ दिखाई देता है।",
+    diagnosisAppearsHere: "आपका निदान यहां दिखाई देगा।",
+    noFileSelected: "कोई फ़ाइल नहीं चुनी गई",
+    selectFileToAnalyze: "कृपया विश्लेषण के लिए एक छवि फ़ाइल चुनें।",
+    analysisFailed: "विश्लेषण विफल",
+    tryAgain: "कुछ गलत हो गया। कृपया पुन: प्रयास करें।",
+
+    // Market Predictor Page
+    marketPredictorTitle: "बाजार मूल्य भविष्यवक्ता",
+    marketPredictorDesc: "अपनी फसलों के लिए स्थानीय मंडियों में 7-दिन की मूल्य भविष्यवाणी प्राप्त करें।",
+    getPriceForecast: "मूल्य पूर्वानुमान प्राप्त करें",
+    crop: "फसल",
+    mandiLocation: "स्थान (मंडी)",
+    predictPrices: "कीमतों की भविष्यवाणी करें",
+    sevenDayForecast: "7-दिवसीय मूल्य पूर्वानुमान",
+    predictionsAppearHere: "भविष्यवाणियां यहां दिखाई देंगी।",
+    priceINR: "कीमत (₹)",
+    day: "दिन",
+    predictedPrice: "अनुमानित मूल्य (प्रति किलो)",
+    advice: "सलाह",
+    sell: "बेचें",
+    hold: "रोकें",
+    enterCropAndLocation: "भविष्यवाणियों को देखने के लिए एक फसल और स्थान दर्ज करें।",
+
+    // Community Page
+    communityTitle: "किसान समुदाय",
+    communityDesc: "अन्य किसानों से जुड़ें, सुझाव साझा करें और सलाह लें।",
+    shareYourMind: "किसान जॉन, आपके मन में क्या है, साझा करें...",
+    post: "पोस्ट",
+    translateToEnglish: "अंग्रेजी में अनुवाद करें",
+    showOriginal: "मूल दिखाएँ",
+    translationFailed: "अनुवाद विफल",
+    like: "पसंद",
+    comment: "टिप्पणी",
+
+    // Profile Page
+    myProfile: "मेरी प्रोफाइल",
+    manageAccount: "अपने खाते का विवरण देखें और प्रबंधित करें।",
   },
   or: {
     login: 'ଲଗଇନ୍ କରନ୍ତୁ',
@@ -89,6 +305,114 @@ const translations: Translations = {
     english: 'English',
     hindi: 'हिंदी (Hindi)',
     odia: 'ଓଡ଼ିଆ (Odia)',
+
+    // Dashboard
+    welcome: "ସ୍ୱାଗତ, କୃଷକ ଜନ୍!",
+    farmOverview: "ଆଜି ପାଇଁ ଆପଣଙ୍କ ଫାର୍ମର ସମୀକ୍ଷା ଏଠାରେ ଅଛି।",
+
+    // Weather Widget
+    todaysWeather: "ଆଜିର ପାଣିପାଗ",
+    clearSkies: "ନିର୍ମଳ ଆକାଶ",
+    rainfallChance: "ବର୍ଷା ସମ୍ଭାବନା: 5%",
+
+    // Quick Actions
+    quickActions: "ଶୀଘ୍ର କାର୍ଯ୍ୟ",
+    cropRecommendations: "ଫସଲ ସୁପାରିଶ",
+    aiDrivenSuggestions: "AI-ଚାଳିତ ଫସଲ ପରାମର୍ଶ",
+    diseaseDetector: "ରୋଗ ଚିହ୍ନଟକାରୀ",
+    identifyPlantDiseases: "ଉଦ୍ଭିଦ ରୋଗ ଚିହ୍ନଟ କରନ୍ତୁ",
+    marketPredictor: "ବଜାର ପୂର୍ବାନୁମାନକାରୀ",
+    forecastMarketPrices: "ବଜାର ମୂଲ୍ୟର ପୂର୍ବାନୁମାନ କରନ୍ତୁ",
+    smartIrrigation: "ସ୍ମାର୍ଟ ଜଳସେଚନ",
+    wateringAdvice: "ଜଳସେଚନ ପରାମର୍ଶ (ଶୀଘ୍ର ଆସୁଛି)",
+
+    // Soil Health Passport
+    soilHealthPassport: "ମୃତ୍ତିକା ସ୍ୱାସ୍ଥ୍ୟ ପାସପୋର୍ଟ",
+    overallScore: "ନିକଟ ଅତୀତର ପରୀକ୍ଷା ଉପରେ ଆଧାରିତ ସାମଗ୍ରିକ ସ୍କୋର୍।",
+    tipSoil: "ଟିପ୍ପଣୀ: ସ୍କୋର୍ ଉନ୍ନତି ପାଇଁ ଜୈବିକ କମ୍ପୋଷ୍ଟ ମିଶାନ୍ତୁ।",
+    basedOnNPK: "N, P, K ସ୍ତର ଉପରେ ଆଧାରିତ।",
+
+    // Community Preview
+    community: "ସମ୍ପ୍ରଦାୟ",
+    latestFromFarmers: "ସାଥୀ କୃଷକମାନଙ୍କଠାରୁ ନୂତନ।",
+    viewAll: "ସବୁ ଦେଖନ୍ତୁ",
+
+    // Header
+    notifications: "ସୂଚନା",
+    myAccount: "ମୋର ଖାତା",
+    profile: "ପ୍ରୋଫାଇଲ୍",
+    logout: "ଲଗ୍ ଆଉଟ୍",
+
+    // Bottom Nav
+    home: "ହୋମ୍",
+    market: "ବଜାର",
+    
+    // Crop Recommendation Page
+    cropRecommendationTitle: "ଫସଲ ସୁପାରିଶ",
+    cropRecommendationDesc: "ଲଗାଇବା ପାଇଁ ସର୍ବୋତ୍ତମ ଫସଲ ପାଇଁ AI-ଚାଳିତ ସୁପାରିଶ ଗ୍ରହଣ କରନ୍ତୁ।",
+    enterDetails: "ବିବରଣୀ ପ୍ରବେଶ କରନ୍ତୁ",
+    enterDetailsDesc: "ଏକ ସଠିକ୍ ସୁପାରିଶ ପାଇଁ ନିମ୍ନଲିଖିତ ସୂଚନା ପ୍ରଦାନ କରନ୍ତୁ।",
+    weatherConditions: "ପାଣିପାଗ ଅବସ୍ଥା",
+    soilHealth: "ମାଟିର ସ୍ୱାସ୍ଥ୍ୟ",
+    getRecommendation: "ସୁପାରିଶ ପାଆନ୍ତୁ",
+    aiRecommendation: "AI ସୁପାରିଶ",
+    aiRecommendationDesc: "ଆମର AI ଆପଣଙ୍କ ପାଇଁ ନିମ୍ନଲିଖିତ ଫସଲଗୁଡିକ ସୁପାରିଶ କରୁଛି।",
+    recommendedCrops: "ସୁପାରିଶ କରାଯାଇଥିବା ଫସଲ",
+    expectedYield: "ଆଶା କରାଯାଉଥିବା ଅମଳ",
+    estimatedProfit: "ଆନୁମାନିକ ଲାଭ",
+    recommendationsAppearHere: "ଆପଣଙ୍କ ଫସଲ ସୁପାରିଶ ଏଠାରେ ଦେଖାଯିବ।",
+    
+    // Disease Detector Page
+    diseaseDetectorTitle: "ଉଦ୍ଭିଦ ରୋଗ ଚିହ୍ନଟକାରୀ",
+    diseaseDetectorDesc: "ରୋଗ ଚିହ୍ନଟ କରିବା ଏବଂ ପ୍ରତିକାର ସୁପାରିଶ ପାଇବା ପାଇଁ ଏକ ଉଦ୍ଭିଦର ଫଟୋ ଅପଲୋଡ୍ କରନ୍ତୁ।",
+    uploadPlantPhoto: "ଉଦ୍ଭିଦ ଫଟୋ ଅପଲୋଡ୍ କରନ୍ତୁ",
+    uploadPlantPhotoDesc: "ପ୍ରଭାବିତ ଉଦ୍ଭିଦ ପତ୍ରର ଏକ ସ୍ପଷ୍ଟ ଫଟୋ ବାଛନ୍ତୁ।",
+    photo: "ଫଟୋ",
+    chooseFile: "ଫାଇଲ୍ ବାଛନ୍ତୁ",
+    detectDisease: "ରୋଗ ଚିହ୍ନଟ କରନ୍ତୁ",
+    aiDiagnosis: "AI ନିଦାନ",
+    aiDiagnosisDesc: "ଆମର AI ବିଶେଷଜ୍ଞଙ୍କଠାରୁ ବିଶ୍ଳେଷଣ ଫଳାଫଳ।",
+    diseaseDetected: "ରୋଗ ଚିହ୍ନଟ ହୋଇଛି",
+    suggestedCure: "ପରାମର୍ଶିତ ପ୍ରତିକାର",
+    noDiseaseDetected: "କୌଣସି ରୋଗ ଚିହ୍ନଟ ହୋଇନାହିଁ",
+    plantAppearsHealthy: "ଉଦ୍ଭିଦଟି ସୁସ୍ଥ ଥିବା ପରି ମନେହୁଏ।",
+    diagnosisAppearsHere: "ଆପଣଙ୍କ ନିଦାନ ଏଠାରେ ଦେଖାଯିବ।",
+    noFileSelected: "କୌଣସି ଫାଇଲ୍ ଚୟନ କରାଯାଇ ନାହିଁ",
+    selectFileToAnalyze: "ଦୟାକରି ବିଶ୍ଳେଷଣ ପାଇଁ ଏକ ପ୍ରତିଛବି ଫାଇଲ୍ ଚୟନ କରନ୍ତୁ।",
+    analysisFailed: "ବିଶ୍ଳେଷଣ ବିଫଳ ହେଲା",
+    tryAgain: "କିଛି ଭୁଲ ହୋଇଗଲା। ଦୟାକରି ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।",
+
+    // Market Predictor Page
+    marketPredictorTitle: "ବଜାର ମୂଲ୍ୟ ପୂର୍ବାନୁମାନକାରୀ",
+    marketPredictorDesc: "ଆପଣଙ୍କ ଫସଲ ପାଇଁ ସ୍ଥାନୀୟ ମଣ୍ଡିରେ ୭-ଦିନର ମୂଲ୍ୟ ପୂର୍ବାନୁମାନ ପ୍ରାପ୍ତ କରନ୍ତୁ।",
+    getPriceForecast: "ମୂଲ୍ୟ ପୂର୍ବାନୁମାନ ପ୍ରାପ୍ତ କରନ୍ତୁ",
+    crop: "ଫସଲ",
+    mandiLocation: "ଅବସ୍ଥାନ (ମଣ୍ଡି)",
+    predictPrices: "ମୂଲ୍ୟ ପୂର୍ବାନୁମାନ କରନ୍ତୁ",
+    sevenDayForecast: "୭-ଦିନିଆ ମୂଲ୍ୟ ପୂର୍ବାନୁମାନ",
+    predictionsAppearHere: "ପୂର୍ବାନୁମାନ ଏଠାରେ ଦେଖାଯିବ।",
+    priceINR: "ମୂଲ୍ୟ (₹)",
+    day: "ଦିନ",
+    predictedPrice: "ଅନୁମାନିତ ମୂଲ୍ୟ (ପ୍ରତି କେଜି)",
+    advice: "ପରାମର୍ଶ",
+    sell: "ବିକ୍ରୟ କରନ୍ତୁ",
+    hold: "ଧରି ରଖନ୍ତୁ",
+    enterCropAndLocation: "ପୂର୍ବାନୁମାନ ଦେଖିବା ପାଇଁ ଏକ ଫସଲ ଏବଂ ଅବସ୍ଥାନ ପ୍ରବେଶ କରନ୍ତୁ।",
+
+    // Community Page
+    communityTitle: "କୃଷକ ସମ୍ପ୍ରଦାୟ",
+    communityDesc: "ଅନ୍ୟ କୃଷକମାନଙ୍କ ସହିତ ସଂଯୋଗ କରନ୍ତୁ, ଟିପ୍ସ ସେୟାର କରନ୍ତୁ, ଏବଂ ପରାମର୍ଶ ପାଆନ୍ତୁ।",
+    shareYourMind: "କୃଷକ ଜନ୍, ଆପଣଙ୍କ ମନରେ କ'ଣ ଅଛି ସେୟାର କରନ୍ତୁ...",
+    post: "ପୋଷ୍ଟ କରନ୍ତୁ",
+    translateToEnglish: "ଇଂରାଜୀରେ ଅନୁବାଦ କରନ୍ତୁ",
+    showOriginal: "ମୂଳ ଦେଖାନ୍ତୁ",
+    translationFailed: "ଅନୁବାଦ ବିଫଳ ହେଲା",
+    like: "ପସନ୍ଦ",
+    comment: "ମନ୍ତବ୍ୟ",
+    
+    // Profile Page
+    myProfile: "ମୋର ପ୍ରୋଫାଇଲ୍",
+    manageAccount: "ଆପଣଙ୍କ ଆକାଉଣ୍ଟ୍ ବିବରଣୀ ଦେଖନ୍ତୁ ଏବଂ ପରିଚାଳନା କରନ୍ତୁ।",
   },
 };
 
