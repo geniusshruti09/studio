@@ -3,7 +3,7 @@
 
 import React, { createContext, useState, useContext, useEffect, ReactNode } from 'react';
 import { type User, onAuthStateChanged } from 'firebase/auth';
-import { doc, onSnapshot, Unsubscribe } from 'firebase/firestore';
+import { doc, onSnapshot, Unsubscribe, setDoc, getDoc } from 'firebase/firestore';
 import { auth, db } from '@/lib/firebase';
 
 export interface UserProfile {
@@ -20,6 +20,7 @@ interface UserContextType {
   profile: UserProfile | null;
   loading: boolean;
   setProfile: (profile: UserProfile | null) => void;
+  createProfile: (user: User, details?: Partial<UserProfile>) => Promise<UserProfile | null>;
 }
 
 const UserContext = createContext<UserContextType | undefined>(undefined);
@@ -37,6 +38,31 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
     }
     setProfileState(profileData);
   }
+
+  const createProfile = async (user: User, details?: Partial<UserProfile>): Promise<UserProfile | null> => {
+    if (!db) return null;
+    const userDocRef = doc(db, 'users', user.uid);
+    const docSnap = await getDoc(userDocRef);
+
+    let userProfile: UserProfile;
+
+    if (!docSnap.exists()) {
+      userProfile = {
+        uid: user.uid,
+        name: details?.name || user.displayName || 'New User',
+        email: user.email || '',
+        phoneNumber: details?.phoneNumber || user.phoneNumber || '',
+        address: details?.address || '',
+        profilePictureUrl: details?.profilePictureUrl || user.photoURL || '',
+      };
+      await setDoc(userDocRef, userProfile);
+    } else {
+        userProfile = docSnap.data() as UserProfile;
+    }
+    setProfile(userProfile);
+    return userProfile;
+  };
+
 
   useEffect(() => {
     try {
@@ -74,6 +100,9 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
             if (docSnap.exists()) {
               const profileData = docSnap.data() as UserProfile;
               setProfile(profileData); 
+            } else {
+              // If user exists in auth but not firestore, create their profile
+              createProfile(authUser);
             }
             setLoading(false);
           }, (error) => {
@@ -95,10 +124,11 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
         unsubscribeFromFirestore();
       }
     };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (
-    <UserContext.Provider value={{ user, profile, loading, setProfile }}>
+    <UserContext.Provider value={{ user, profile, loading, setProfile, createProfile }}>
       {children}
     </UserContext.Provider>
   );

@@ -27,7 +27,7 @@ const UserAvatar = () => {
     if (!auth) return;
     try {
       await signOut(auth);
-      setProfile(null);
+      setProfile(null); // This clears the context state and sessionStorage
       router.push('/');
     } catch (error) {
       console.error("Error signing out: ", error);
@@ -36,11 +36,11 @@ const UserAvatar = () => {
   
   const getInitials = (name: string | undefined) => {
     if (!name) return '??';
-    const names = name.split(' ');
-    if (names.length > 1) {
-      return names[0][0] + names[names.length - 1][0];
+    const names = name.trim().split(' ');
+    if (names.length > 1 && names[1]) {
+      return (names[0][0] + names[names.length - 1][0]).toUpperCase();
     }
-    return name.substring(0, 2);
+    return name.substring(0, 2).toUpperCase();
   }
 
   return (
@@ -48,7 +48,7 @@ const UserAvatar = () => {
       <DropdownMenuTrigger>
         <Avatar className="h-9 w-9">
           <AvatarImage src={profile?.profilePictureUrl || undefined} alt={profile?.name} />
-          <AvatarFallback>{getInitials(profile?.name).toUpperCase()}</AvatarFallback>
+          <AvatarFallback>{getInitials(profile?.name)}</AvatarFallback>
         </Avatar>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">

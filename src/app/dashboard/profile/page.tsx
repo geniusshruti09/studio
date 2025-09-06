@@ -56,12 +56,16 @@ export default function ProfilePage() {
 
   const handleEditToggle = () => {
     if (isEditing) {
-        setFormData({ 
-          name: profile?.name, 
-          address: profile?.address, 
-          phoneNumber: profile?.phoneNumber
-        });
-        setPreview(profile?.profilePictureUrl || null);
+        // Reset form data and preview on cancel
+        if (profile) {
+          setFormData({ 
+            name: profile.name, 
+            address: profile.address, 
+            phoneNumber: profile.phoneNumber,
+            profilePictureUrl: profile.profilePictureUrl,
+          });
+          setPreview(profile.profilePictureUrl || null);
+        }
         setProfilePictureFile(null);
     }
     setIsEditing(!isEditing);
@@ -109,9 +113,7 @@ export default function ProfilePage() {
 
         await updateDoc(userDocRef, updatedData);
         
-        const newProfile = { ...profile, ...updatedData };
-        setProfile(newProfile);
-
+        // No need to call setProfile, onSnapshot listener in context will do it.
         toast({ title: "Profile Updated", description: "Your details have been saved." });
         setIsEditing(false);
         setProfilePictureFile(null);

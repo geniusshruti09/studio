@@ -8,9 +8,7 @@ import {
   signInWithEmailAndPassword,
   GoogleAuthProvider,
   signInWithPopup,
-  User,
 } from 'firebase/auth';
-import {doc, setDoc, getDoc} from 'firebase/firestore';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import {auth, db, storage} from '@/lib/firebase';
 import {Button} from '@/components/ui/button';
@@ -56,7 +54,7 @@ const AuthForm = () => {
   const router = useRouter();
   const {toast} = useToast();
   const {t} = useLanguage();
-  const {setProfile} = useUser();
+  const { createProfile } = useUser();
 
   const [activeTab, setActiveTab] = useState('login');
   const [loading, setLoading] = useState(false);
@@ -71,30 +69,6 @@ const AuthForm = () => {
   const [preview, setPreview] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-
-  const createProfileIfNotExists = async (user: User, details?: Partial<UserProfile>) => {
-    if (!db) return null;
-    const userDocRef = doc(db, 'users', user.uid);
-    const docSnap = await getDoc(userDocRef);
-
-    let userProfile: UserProfile;
-
-    if (!docSnap.exists()) {
-      userProfile = {
-        uid: user.uid,
-        name: details?.name || user.displayName || 'New User',
-        email: user.email || '',
-        phoneNumber: details?.phoneNumber || user.phoneNumber || '',
-        address: details?.address || '',
-        profilePictureUrl: details?.profilePictureUrl || user.photoURL || '',
-      };
-      await setDoc(userDocRef, userProfile);
-    } else {
-        userProfile = docSnap.data() as UserProfile;
-    }
-    setProfile(userProfile);
-    return userProfile;
-  };
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const selectedFile = event.target.files?.[0];
@@ -114,7 +88,7 @@ const AuthForm = () => {
     const provider = new GoogleAuthProvider();
     try {
       const result = await signInWithPopup(auth, provider);
-      await createProfileIfNotExists(result.user);
+      await createProfile(result.user);
       toast({title: 'Login Successful'});
       router.push('/dashboard');
     } catch (error: any) {
@@ -126,13 +100,11 @@ const AuthForm = () => {
   
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!auth || !db) return;
+    if (!auth) return;
     setLoading(true);
     try {
-      const result = await signInWithEmailAndPassword(auth, email, password);
-      // The onAuthStateChanged listener in UserProvider will handle profile fetching.
-      // But we can call it here to make sure profile exists if they somehow skipped registration.
-      await createProfileIfNotExists(result.user);
+      await signInWithEmailAndPassword(auth, email, password);
+      // The onAuthStateChanged listener in UserProvider will handle profile fetching and redirection.
       toast({title: 'Login Successful'});
       router.push('/dashboard');
     } catch (error: any) {
@@ -168,7 +140,7 @@ const AuthForm = () => {
           profilePictureUrl,
       };
 
-      await createProfileIfNotExists(user, profileDetails);
+      await createProfile(user, profileDetails);
       
       toast({ title: "Registration Successful" });
       router.push('/dashboard');
