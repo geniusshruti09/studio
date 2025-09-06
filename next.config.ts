@@ -34,6 +34,12 @@ const nextConfig: NextConfig = {
         hostname: 'www.fertiglobal.com',
         port: '',
         pathname: '/**',
+      },
+      {
+        protocol: 'https',
+        hostname: 'www.cultyvate.com',
+        port: '',
+        pathname: '/**',
       }
     ],
   },
