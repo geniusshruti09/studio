@@ -13,15 +13,15 @@ const posts = [
   {
     user: 'Ramesh K.',
     avatar: 'https://picsum.photos/id/1011/50/50',
-    image: 'https://picsum.photos/seed/tomato/400/200',
-    imageHint: 'tomato plant',
+    image: 'https://picsum.photos/seed/vegetables/400/200',
+    imageHint: 'vegetable harvest',
     text: 'My tomato plants are growing well this season! Using organic fertilizer.',
   },
   {
     user: 'Sunita M.',
     avatar: 'https://picsum.photos/id/1027/50/50',
-    image: 'https://picsum.photos/seed/wheat/400/200',
-    imageHint: 'wheat field',
+    image: 'https://picsum.photos/seed/farmequipment/400/200',
+    imageHint: 'farm equipment',
     text: 'Good wheat harvest. Any advice for storing?',
   },
 ];

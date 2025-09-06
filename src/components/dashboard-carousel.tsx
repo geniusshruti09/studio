@@ -15,18 +15,18 @@ import {
 
 const carouselItems = [
   {
-    image: "https://picsum.photos/seed/farmer/1200/400",
-    imageHint: "farmer field",
+    image: "https://picsum.photos/seed/happyfarmer/1200/400",
+    imageHint: "farmer smiling",
     tip: "Grow smarter with AI crop insights",
   },
   {
-    image: "https://picsum.photos/seed/harvest/1200/400",
-    imageHint: "crop harvest",
+    image: "https://picsum.photos/seed/cornfield/1200/400",
+    imageHint: "corn field",
     tip: "Check today’s mandi price trends",
   },
   {
-    image: "https://picsum.photos/seed/irrigation/1200/400",
-    imageHint: "irrigation system",
+    image: "https://picsum.photos/seed/tractor/1200/400",
+    imageHint: "tractor field",
     tip: "Your farm’s weather forecast is ready",
   },
 ];
