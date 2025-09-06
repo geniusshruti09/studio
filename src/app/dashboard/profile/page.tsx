@@ -3,16 +3,17 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
-import { doc, updateDoc, getDoc } from 'firebase/firestore';
+import { signOut } from 'firebase/auth';
+import { doc, updateDoc } from 'firebase/firestore';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
-import { db, storage } from '@/lib/firebase';
+import { auth, db, storage } from '@/lib/firebase';
 import { useUser, type UserProfile } from '@/contexts/user-context';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { User, MapPin, Phone, LogOut, Edit, Save, Loader2, Camera, Home as HomeIcon } from 'lucide-react';
+import { User, Mail, MapPin, Phone, LogOut, Edit, Save, Loader2, Camera, Home as HomeIcon } from 'lucide-react';
 import { useLanguage } from '@/contexts/language-context';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useToast } from '@/hooks/use-toast';
@@ -36,6 +37,7 @@ export default function ProfilePage() {
       setFormData({ 
         name: profile.name, 
         address: profile.address,
+        phoneNumber: profile.phoneNumber,
         profilePictureUrl: profile.profilePictureUrl
       });
       if (profile.profilePictureUrl) {
@@ -45,18 +47,19 @@ export default function ProfilePage() {
   }, [profile]);
 
 
-  const handleLogout = () => {
-    // In a real app with real auth, you'd call signOut(auth)
-    setProfile(null); // Clear profile on logout
+  const handleLogout = async () => {
+    if (!auth) return;
+    await signOut(auth);
+    setProfile(null);
     router.push('/');
   };
 
   const handleEditToggle = () => {
     if (isEditing) {
-        // If canceling edit, revert changes
         setFormData({ 
           name: profile?.name, 
           address: profile?.address, 
+          phoneNumber: profile?.phoneNumber
         });
         setPreview(profile?.profilePictureUrl || null);
         setProfilePictureFile(null);
@@ -82,32 +85,30 @@ export default function ProfilePage() {
   };
 
   const handleSave = async () => {
-    // Because we are in test mode, user is null. We'll use the profile.uid
-    const userId = profile?.uid;
-    if (!userId || !db || !profile || !storage) {
+    if (!user || !db || !profile || !storage) {
         toast({ variant: 'destructive', title: "Save Failed", description: "User session not found." });
         return;
     }
     setIsSaving(true);
     try {
-        const userDocRef = doc(db, 'users', userId);
+        const userDocRef = doc(db, 'users', user.uid);
         
         let newProfilePictureUrl = profile.profilePictureUrl;
         if (profilePictureFile) {
-          const storageRef = ref(storage, `profile_pictures/${userId}`);
+          const storageRef = ref(storage, `profile_pictures/${user.uid}`);
           await uploadBytes(storageRef, profilePictureFile);
           newProfilePictureUrl = await getDownloadURL(storageRef);
         }
 
-        const updatedData = {
+        const updatedData: Partial<UserProfile> = {
             name: formData.name,
             address: formData.address,
+            phoneNumber: formData.phoneNumber,
             profilePictureUrl: newProfilePictureUrl,
         };
 
         await updateDoc(userDocRef, updatedData);
         
-        // This is the key change to update the state immediately
         setProfile({ ...profile, ...updatedData }); 
 
         toast({ title: "Profile Updated", description: "Your details have been saved." });
@@ -183,26 +184,37 @@ export default function ProfilePage() {
                 <Input id="name" value={formData.name || ''} onChange={handleInputChange} className="text-2xl font-semibold text-center" />
             </div>
           ) : (
-            <CardTitle className="text-2xl">{profile?.name || 'Farmer John'}</CardTitle>
+            <CardTitle className="text-2xl">{profile?.name || 'New Farmer'}</CardTitle>
           )}
           
-          <CardDescription>{profile?.email || 'No email provided'}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-            <div className="flex items-center gap-4">
-              <Phone className="h-5 w-5 text-muted-foreground" />
-              <span>{profile?.phoneNumber || 'No phone number'}</span>
+            <div className="flex items-start gap-4">
+              <Mail className="h-5 w-5 text-muted-foreground mt-1" />
+              <span>{profile?.email || 'No email provided'}</span>
             </div>
             {isEditing ? (
-                <div className="flex items-start gap-4">
-                    <MapPin className="h-5 w-5 text-muted-foreground mt-2" />
-                    <Input id="address" value={formData.address || ''} onChange={handleInputChange} placeholder="Your address" />
-                </div>
+                <>
+                  <div className="flex items-start gap-4">
+                      <Phone className="h-5 w-5 text-muted-foreground mt-2" />
+                      <Input id="phoneNumber" value={formData.phoneNumber || ''} onChange={handleInputChange} placeholder="Your phone number" />
+                  </div>
+                  <div className="flex items-start gap-4">
+                      <MapPin className="h-5 w-5 text-muted-foreground mt-2" />
+                      <Input id="address" value={formData.address || ''} onChange={handleInputChange} placeholder="Your address" />
+                  </div>
+                </>
             ) : (
-                <div className="flex items-start gap-4">
-                    <MapPin className="h-5 w-5 text-muted-foreground" />
-                    <span>{profile?.address || 'No address provided'}</span>
-                </div>
+                <>
+                  <div className="flex items-start gap-4">
+                    <Phone className="h-5 w-5 text-muted-foreground" />
+                    <span>{profile?.phoneNumber || 'No phone number provided'}</span>
+                  </div>
+                  <div className="flex items-start gap-4">
+                      <MapPin className="h-5 w-5 text-muted-foreground" />
+                      <span>{profile?.address || 'No address provided'}</span>
+                  </div>
+                </>
             )}
         </CardContent>
         <CardFooter className="flex-col gap-2">

@@ -1,16 +1,17 @@
 
 "use client";
 
-import React, {useState, useEffect, useRef} from 'react';
+import React, {useState} from 'react';
 import {useRouter} from 'next/navigation';
 import {
-  RecaptchaVerifier,
-  signInWithPhoneNumber,
-  type ConfirmationResult,
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  GoogleAuthProvider,
+  signInWithPopup,
+  User,
 } from 'firebase/auth';
 import {doc, setDoc, getDoc} from 'firebase/firestore';
-import {ref, uploadBytes, getDownloadURL} from 'firebase/storage';
-import {app, isConfigured, db, storage, auth} from '@/lib/firebase';
+import {auth, db} from '@/lib/firebase';
 import {Button} from '@/components/ui/button';
 import {Card, CardContent, CardFooter} from '@/components/ui/card';
 import {Input} from '@/components/ui/input';
@@ -18,11 +19,8 @@ import {Label} from '@/components/ui/label';
 import {Tabs, TabsContent, TabsList, TabsTrigger} from '@/components/ui/tabs';
 import {useToast} from '@/hooks/use-toast';
 import {useLanguage} from '@/contexts/language-context';
-import {Loader2, AlertTriangle, Camera, TestTube, User as UserIcon} from 'lucide-react';
-import {Alert, AlertDescription, AlertTitle} from '@/components/ui/alert';
-import { useUser } from '@/contexts/user-context';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-
+import {Loader2} from 'lucide-react';
+import {useUser} from '@/contexts/user-context';
 
 const GoogleIcon = (props: React.SVGProps<SVGSVGElement>) => (
   <svg
@@ -51,7 +49,6 @@ const GoogleIcon = (props: React.SVGProps<SVGSVGElement>) => (
   </svg>
 );
 
-
 const AuthForm = () => {
   const router = useRouter();
   const {toast} = useToast();
@@ -59,259 +56,127 @@ const AuthForm = () => {
   const {setProfile} = useUser();
 
   const [activeTab, setActiveTab] = useState('login');
-  const [phoneNumber, setPhoneNumber] = useState('');
-  const [otp, setOtp] = useState('');
   const [loading, setLoading] = useState(false);
-  const [confirmationResult, setConfirmationResult] =
-    useState<ConfirmationResult | null>(null);
-  const [isOtpSent, setIsOtpSent] = useState(false);
   
-  // Registration state
-  const [isVerified, setIsVerified] = useState(false);
+  // Form state
   const [name, setName] = useState('');
-  const [address, setAddress] = useState('');
-  const [profilePictureFile, setProfilePictureFile] = useState<File | null>(null);
-  const [preview, setPreview] = useState<string | null>(null);
-  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
 
+  const createProfileIfNotExists = async (user: User) => {
+    if (!db) return;
+    const userDocRef = doc(db, 'users', user.uid);
+    const docSnap = await getDoc(userDocRef);
 
-  // Invisible reCAPTCHA
-  useEffect(() => {
-    if (!isConfigured || !auth) return;
-    if (window.recaptchaVerifier) return;
-    
-    try {
-      const verifier = new RecaptchaVerifier(auth, 'recaptcha-container', {
-        size: 'invisible',
-        callback: (response: any) => {},
-      });
-      // @ts-ignore
-      window.recaptchaVerifier = verifier;
-    } catch(e) {
-      console.error("Error creating reCAPTCHA verifier", e);
-    }
-  
-  }, []);
-
-   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const selectedFile = event.target.files?.[0];
-    if (selectedFile) {
-      setProfilePictureFile(selectedFile);
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setPreview(reader.result as string);
+    if (!docSnap.exists()) {
+      // Create a new profile document
+      const newProfile = {
+        uid: user.uid,
+        name: user.displayName || name || 'New Farmer',
+        email: user.email || '',
+        phoneNumber: user.phoneNumber || '',
+        address: '',
+        profilePictureUrl: user.photoURL || '',
       };
-      reader.readAsDataURL(selectedFile);
+      await setDoc(userDocRef, newProfile);
+      setProfile(newProfile);
+    } else {
+      // Profile exists, just set it in context
+      setProfile(docSnap.data() as any);
     }
   };
 
-
-  const handleSendOtp = async () => {
-    if (!isConfigured || !auth) return;
-    
-    // --- TEST MODE ---
-    console.warn("--- AUTHENTICATION IN TEST MODE ---");
+  const handleGoogleSignIn = async () => {
+    if (!auth || !db) return;
     setLoading(true);
-    // Simulate OTP sending
-    await new Promise(resolve => setTimeout(resolve, 1000));
-    setIsOtpSent(true);
-    setLoading(false);
-    toast({
-      title: "Test Mode: OTP Sent",
-      description: "Enter any 6 digits to continue.",
-    });
-    // --- END TEST MODE ---
-  };
-
-  const handleVerifyLoginOtp = async () => {
-    if (!isConfigured || !auth || !db) return;
-
-    // --- TEST MODE ---
-    setLoading(true);
-    const dummyUserUid = `test_${phoneNumber}`;
-    
+    const provider = new GoogleAuthProvider();
     try {
-        const userDocRef = doc(db, 'users', dummyUserUid);
-        const docSnap = await getDoc(userDocRef);
-
-        if (!docSnap.exists()) {
-           toast({
-            variant: 'destructive',
-            title: 'User not registered',
-            description: 'Please register first.',
-          });
-          setLoading(false);
-          return;
-        }
-
-        const userProfile = docSnap.data();
-        setProfile(userProfile as any); // Set profile in context
-        toast({ title: "Test Mode: Login Successful" });
-        router.push('/dashboard');
-    } catch (error) {
-        console.error("Error logging in:", error);
-        toast({ variant: 'destructive', title: "Login Failed", description: "Could not fetch your profile." });
+      const result = await signInWithPopup(auth, provider);
+      await createProfileIfNotExists(result.user);
+      toast({title: 'Login Successful'});
+      router.push('/dashboard');
+    } catch (error: any) {
+      toast({variant: 'destructive', title: 'Google Sign-In Failed', description: error.message});
     } finally {
-        setLoading(false);
+      setLoading(false);
     }
-    // --- END TEST MODE ---
   };
-
-  const handleVerifyRegisterOtp = async () => {
-    if (!isConfigured || !auth) return;
-
-    // --- TEST MODE ---
+  
+  const handleLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!auth) return;
     setLoading(true);
-    // Simulate OTP verification
-    await new Promise(resolve => setTimeout(resolve, 1000));
-    setIsVerified(true);
-    setLoading(false);
-    toast({ title: "Test Mode: Phone Verified", description: "Please complete your profile." });
-    // --- END TEST MODE ---
+    try {
+      await signInWithEmailAndPassword(auth, email, password);
+      // The onAuthStateChanged listener in UserProvider will handle the redirect
+      toast({title: 'Login Successful'});
+      router.push('/dashboard');
+    } catch (error: any) {
+      toast({variant: 'destructive', title: 'Login Failed', description: error.message});
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!db || !storage || !auth) return;
-
-    // --- TEST MODE ---
+    if (!auth || !db) return;
     setLoading(true);
-    const dummyUserUid = `test_${phoneNumber}`;
-    
-    let profilePictureUrl = '';
-    if (profilePictureFile) {
-        try {
-            const storageRef = ref(storage, `profile_pictures/${dummyUserUid}`);
-            await uploadBytes(storageRef, profilePictureFile);
-            profilePictureUrl = await getDownloadURL(storageRef);
-        } catch (error) {
-            console.error("Error uploading profile picture: ", error);
-            toast({ variant: 'destructive', title: "Upload Failed", description: "Could not upload profile picture." });
-            setLoading(false);
-            return;
-        }
-    }
-    
-    const newUserProfile = {
-        uid: dummyUserUid,
-        name: name,
-        phoneNumber: phoneNumber,
-        address: address,
-        profilePictureUrl: profilePictureUrl,
-        email: `${phoneNumber}@test.com`,
-    };
-    
     try {
-        await setDoc(doc(db, 'users', dummyUserUid), newUserProfile);
-        setProfile(newUserProfile); // Set profile in context
-        toast({ title: "Registration Successful", description: "Your account has been created." });
-        router.push('/dashboard');
-    } catch (error) {
-        console.error("Error saving user data: ", error);
-        toast({ variant: 'destructive', title: "Registration Failed", description: "Could not save your details." });
+      const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+      await createProfileIfNotExists(userCredential.user);
+      toast({ title: "Registration Successful" });
+      router.push('/dashboard');
+    } catch (error: any) {
+      toast({ variant: 'destructive', title: "Registration Failed", description: error.message });
     } finally {
-        setLoading(false);
+      setLoading(false);
     }
-    // --- END TEST MODE ---
   };
 
 
   const renderLoginTab = () => (
-    <CardContent className="space-y-4">
-      <div className="space-y-2">
-        <Label htmlFor="login-phone">{t('phoneNumber')}</Label>
-        <Input
-          id="login-phone"
-          type="tel"
-          placeholder={t('enterPhoneNumber')}
-          value={phoneNumber}
-          onChange={e => setPhoneNumber(e.target.value)}
-          disabled={isOtpSent}
-        />
-      </div>
-      <Button onClick={handleSendOtp} disabled={loading || isOtpSent} className="w-full">
-        {loading ? <Loader2 className="animate-spin" /> : t('sendOtp')}
-      </Button>
-      {isOtpSent && (
+    <form onSubmit={handleLogin}>
+      <CardContent className="space-y-4">
         <div className="space-y-2">
-          <Label htmlFor="login-otp">{t('enterOtp')}</Label>
-          <Input
-            id="login-otp"
-            type="text"
-            maxLength={6}
-            placeholder="______"
-            className="text-center tracking-[1em]"
-            value={otp}
-            onChange={e => setOtp(e.target.value)}
-          />
-          <Button onClick={handleVerifyLoginOtp} disabled={loading} className="w-full">
-            {loading ? <Loader2 className="animate-spin" /> : t('verifyOtp')}
-          </Button>
+          <Label htmlFor="login-email">Email</Label>
+          <Input id="login-email" type="email" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} required />
         </div>
-      )}
-    </CardContent>
+        <div className="space-y-2">
+          <Label htmlFor="login-password">Password</Label>
+          <Input id="login-password" type="password" placeholder="••••••••" value={password} onChange={(e) => setPassword(e.target.value)} required />
+        </div>
+        <Button type="submit" disabled={loading} className="w-full">
+          {loading ? <Loader2 className="animate-spin" /> : t('login')}
+        </Button>
+      </CardContent>
+    </form>
   );
 
-  const renderRegisterTab = () => {
-     // Simplified flow: go straight to registration form
-     return (
-      <CardContent>
-        <form onSubmit={handleRegister} className="space-y-4">
-          <div className="flex flex-col items-center space-y-4">
-            <div className="relative">
-              <Avatar className="h-24 w-24">
-                <AvatarImage src={preview || undefined} alt="Profile Preview"/>
-                <AvatarFallback><UserIcon className="h-12 w-12" /></AvatarFallback>
-              </Avatar>
-              <Button
-                  variant="outline"
-                  size="icon"
-                  className="absolute bottom-0 right-0 rounded-full h-8 w-8"
-                  onClick={() => fileInputRef.current?.click()}
-                  type="button"
-              >
-                  <Camera className="h-4 w-4" />
-              </Button>
-              <Input id="profile-picture" type="file" accept="image/*" className="hidden" onChange={handleFileChange} ref={fileInputRef} />
-            </div>
-          </div>
-           <div className="space-y-2">
-            <Label htmlFor="register-phone">{t('phoneNumber')}</Label>
-            <Input
-              id="register-phone"
-              type="tel"
-              placeholder={t('enterPhoneNumber')}
-              value={phoneNumber}
-              onChange={e => setPhoneNumber(e.target.value)}
-              required
-            />
+  const renderRegisterTab = () => (
+    <form onSubmit={handleRegister}>
+      <CardContent className="space-y-4">
+         <div className="space-y-2">
+            <Label htmlFor="register-name">{t('fullName')}</Label>
+            <Input id="register-name" value={name} onChange={(e) => setName(e.target.value)} placeholder={t('enterFullName')} required />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="name">{t('fullName')}</Label>
-            <Input id="name" value={name} onChange={(e) => setName(e.target.value)} placeholder={t('enterFullName')} required />
+            <Label htmlFor="register-email">Email</Label>
+            <Input id="register-email" type="email" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} required />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="address">{t('location')}</Label>
-            <Input id="address" value={address} onChange={(e) => setAddress(e.target.value)} placeholder={t('enterLocation')} required />
+            <Label htmlFor="register-password">Password</Label>
+            <Input id="register-password" type="password" placeholder="Create a password" value={password} onChange={(e) => setPassword(e.target.value)} required />
           </div>
-          <Button type="submit" disabled={loading} className="w-full">
-            {loading ? <Loader2 className="animate-spin" /> : 'Register Now'}
-          </Button>
-        </form>
+        <Button type="submit" disabled={loading} className="w-full">
+          {loading ? <Loader2 className="animate-spin" /> : 'Register Now'}
+        </Button>
       </CardContent>
-    );
-  }
+    </form>
+  );
 
   return (
     <Card>
-      <Alert variant="destructive">
-          <TestTube className="h-4 w-4" />
-          <AlertTitle>Test Mode Active</AlertTitle>
-          <AlertDescription>
-            Phone authentication is currently simulated. Enter any phone number to login or register.
-          </AlertDescription>
-      </Alert>
-
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
         <TabsList className="grid w-full grid-cols-2">
           <TabsTrigger value="login">{t('login')}</TabsTrigger>
@@ -324,14 +189,14 @@ const AuthForm = () => {
           {renderRegisterTab()}
         </TabsContent>
       </Tabs>
-      <div id="recaptcha-container"></div>
+      
       <CardFooter className="flex-col space-y-2">
         <div className="relative w-full flex items-center">
           <div className="flex-grow border-t border-muted"></div>
           <span className="flex-shrink mx-4 text-xs text-muted-foreground uppercase">{t('orContinueWith')}</span>
           <div className="flex-grow border-t border-muted"></div>
         </div>
-        <Button variant="outline" className="w-full" disabled>
+        <Button variant="outline" className="w-full" onClick={handleGoogleSignIn} disabled={loading}>
            <GoogleIcon className="mr-2" /> {t('google')}
         </Button>
       </CardFooter>

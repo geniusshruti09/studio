@@ -3,6 +3,8 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { signOut } from 'firebase/auth';
+import { auth } from '@/lib/firebase';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -21,18 +23,32 @@ const UserAvatar = () => {
   const { t } = useLanguage();
   const { profile, setProfile } = useUser();
 
-  const handleLogout = () => {
-    // In our test mode, we just clear the profile from context and storage
-    setProfile(null);
-    router.push('/');
+  const handleLogout = async () => {
+    if (!auth) return;
+    try {
+      await signOut(auth);
+      setProfile(null);
+      router.push('/');
+    } catch (error) {
+      console.error("Error signing out: ", error);
+    }
   };
+  
+  const getInitials = (name: string | undefined) => {
+    if (!name) return '??';
+    const names = name.split(' ');
+    if (names.length > 1) {
+      return names[0][0] + names[names.length - 1][0];
+    }
+    return name.substring(0, 2);
+  }
 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger>
         <Avatar className="h-9 w-9">
-          <AvatarImage src={profile?.profilePictureUrl} alt={profile?.name} />
-          <AvatarFallback>{profile?.name?.substring(0, 2).toUpperCase() || 'FJ'}</AvatarFallback>
+          <AvatarImage src={profile?.profilePictureUrl || undefined} alt={profile?.name} />
+          <AvatarFallback>{getInitials(profile?.name).toUpperCase()}</AvatarFallback>
         </Avatar>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">

@@ -2,8 +2,8 @@
 "use client";
 
 import React, { createContext, useState, useContext, useEffect, ReactNode } from 'react';
-import { type User } from 'firebase/auth';
-import { doc, onSnapshot, type Unsubscribe } from 'firebase/firestore';
+import { type User, onAuthStateChanged } from 'firebase/auth';
+import { doc, onSnapshot, setDoc, getDoc } from 'firebase/firestore';
 import { auth, db } from '@/lib/firebase';
 
 export interface UserProfile {
@@ -11,12 +11,12 @@ export interface UserProfile {
   name: string;
   phoneNumber: string;
   address: string;
-  email?: string;
+  email: string;
   profilePictureUrl?: string;
 }
 
 interface UserContextType {
-  user: User | null; // This will be null in our test mode
+  user: User | null;
   profile: UserProfile | null;
   loading: boolean;
   setProfile: (profile: UserProfile | null) => void;
@@ -29,44 +29,62 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
 
-  // On initial load, try to get the profile from sessionStorage.
   useEffect(() => {
-    setLoading(true);
-    const storedProfile = sessionStorage.getItem('farmguide-profile');
-    if (storedProfile) {
-        const parsedProfile = JSON.parse(storedProfile);
-        setProfile(parsedProfile);
-        
-        // Optional: If you need real-time updates after initial load,
-        // you can attach a Firestore listener here.
+    let unsubscribe: (() => void) | null = null;
+    if (!auth) {
+        setLoading(false);
+        return;
+    };
+
+    const authUnsubscribe = onAuthStateChanged(auth, async (authUser) => {
+      // If there's an existing snapshot listener, unsubscribe from it
+      if (unsubscribe) {
+        unsubscribe();
+      }
+
+      if (authUser) {
+        setUser(authUser);
         if (db) {
-            const unsub = onSnapshot(doc(db, 'users', parsedProfile.uid), (doc) => {
-                if (doc.exists()) {
-                    const freshProfile = doc.data() as UserProfile;
-                    // Update state and storage only if data differs to avoid loops
-                    if (JSON.stringify(freshProfile) !== JSON.stringify(parsedProfile)) {
-                       updateUserProfile(freshProfile);
-                    }
-                } else {
-                    // User was deleted from Firestore, log them out.
-                    updateUserProfile(null);
-                }
-            });
-            // We don't return the unsub function here because we want it to live
-            // as long as the user has a profile. Logout will clear it.
+          const userDocRef = doc(db, 'users', authUser.uid);
+          
+          // Set up a new real-time listener
+          unsubscribe = onSnapshot(userDocRef, async (docSnap) => {
+            if (docSnap.exists()) {
+              updateUserProfile(docSnap.data() as UserProfile);
+            } else {
+              // User is authenticated, but no profile exists. Create one.
+              const newProfile: UserProfile = {
+                uid: authUser.uid,
+                name: authUser.displayName || 'New Farmer',
+                email: authUser.email || '',
+                phoneNumber: authUser.phoneNumber || '',
+                address: '',
+                profilePictureUrl: authUser.photoURL || '',
+              };
+              await setDoc(userDocRef, newProfile);
+              updateUserProfile(newProfile);
+            }
+          });
         }
+      } else {
+        setUser(null);
+        updateUserProfile(null);
+        unsubscribe = null;
+      }
+      setLoading(false);
+    });
 
-    }
-    setLoading(false);
+    // Cleanup both listeners on unmount
+    return () => {
+      authUnsubscribe();
+      if (unsubscribe) {
+        unsubscribe();
+      }
+    };
   }, []);
-
+  
   const updateUserProfile = (newProfile: UserProfile | null) => {
     setProfile(newProfile);
-    if (newProfile) {
-        sessionStorage.setItem('farmguide-profile', JSON.stringify(newProfile));
-    } else {
-        sessionStorage.removeItem('farmguide-profile');
-    }
   };
 
   return (
@@ -83,3 +101,5 @@ export const useUser = () => {
   }
   return context;
 };
+
+    
