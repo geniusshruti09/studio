@@ -3,7 +3,7 @@
 
 import Link from 'next/link';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Sprout, ScanLine, LineChart, BookOpen, Store, Trophy } from 'lucide-react';
+import { Sprout, ScanLine, LineChart, BookOpen, Store } from 'lucide-react';
 import { useLanguage } from '@/contexts/language-context';
 
 const QuickActions = () => {
@@ -39,12 +39,6 @@ const QuickActions = () => {
       href: '/dashboard/marketplace',
       icon: Store,
       description: t('buySellGoods'),
-    },
-    {
-      title: "Leaderboard",
-      href: '/dashboard/leaderboard',
-      icon: Trophy,
-      description: "See top users",
     },
   ];
 
