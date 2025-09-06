@@ -3,6 +3,7 @@
 
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import AuthForm from '@/components/auth-form';
 import LanguageSwitcher from '@/components/language-switcher';
 import Logo from '@/components/logo';
@@ -46,8 +47,12 @@ export default function Home() {
         <AuthForm />
       </div>
       
-      <div className="absolute bottom-4 text-sm text-foreground/60 z-10">
-        Made for Farmers
+      <div className="absolute bottom-4 text-sm text-muted-foreground z-10 flex items-center gap-4">
+        <span className="text-foreground/60">Made for Farmers</span>
+        <Separator orientation="vertical" className="h-4 bg-foreground/20" />
+        <Link href="#" className="hover:text-foreground transition-colors">Contact Us</Link>
+        <Separator orientation="vertical" className="h-4 bg-foreground/20" />
+        <Link href="#" className="hover:text-foreground transition-colors">Help & Support</Link>
       </div>
     </div>
   );
