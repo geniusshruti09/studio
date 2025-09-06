@@ -1,9 +1,32 @@
 
+"use client";
+
+import { useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import AuthForm from '@/components/auth-form';
 import LanguageSwitcher from '@/components/language-switcher';
 import Logo from '@/components/logo';
+import { useUser } from '@/contexts/user-context';
+import { Skeleton } from '@/components/ui/skeleton';
 
 export default function Home() {
+  const { user, loading } = useUser();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (!loading && user) {
+      router.replace('/dashboard');
+    }
+  }, [user, loading, router]);
+
+  if (loading || user) {
+    return (
+      <div className="flex items-center justify-center min-h-screen bg-background">
+        <Skeleton className="h-[500px] w-full max-w-sm" />
+      </div>
+    );
+  }
+
   return (
     <div className="flex flex-col items-center justify-center min-h-screen w-full bg-background relative overflow-hidden">
       {/* Background decoration */}

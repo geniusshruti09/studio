@@ -3,8 +3,9 @@
 
 import React, { createContext, useState, useContext, useEffect, ReactNode } from 'react';
 import { type User, onAuthStateChanged } from 'firebase/auth';
-import { doc, onSnapshot, setDoc, getDoc } from 'firebase/firestore';
+import { doc, onSnapshot, Unsubscribe } from 'firebase/firestore';
 import { auth, db } from '@/lib/firebase';
+import { useRouter } from 'next/navigation';
 
 export interface UserProfile {
   uid: string;
@@ -26,49 +27,76 @@ const UserContext = createContext<UserContextType | undefined>(undefined);
 
 export const UserProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<User | null>(null);
-  const [profile, setProfile] = useState<UserProfile | null>(null);
+  const [profile, setProfileState] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
 
+  const setProfile = (profileData: UserProfile | null) => {
+    if (profileData) {
+      sessionStorage.setItem('userProfile', JSON.stringify(profileData));
+    } else {
+      sessionStorage.removeItem('userProfile');
+    }
+    setProfileState(profileData);
+  }
+
   useEffect(() => {
-    let unsubscribe: (() => void) | null = null;
+    // Check for cached profile on initial load
+    try {
+      const cachedProfile = sessionStorage.getItem('userProfile');
+      if (cachedProfile) {
+        setProfileState(JSON.parse(cachedProfile));
+      }
+    } catch (error) {
+      console.error("Could not parse cached user profile", error);
+      sessionStorage.removeItem('userProfile');
+    }
+  }, []);
+
+  useEffect(() => {
     if (!auth) {
         setLoading(false);
         return;
     };
 
-    const authUnsubscribe = onAuthStateChanged(auth, async (authUser) => {
-      // If there's an existing snapshot listener, unsubscribe from it
-      if (unsubscribe) {
-        unsubscribe();
+    let unsubscribeFromFirestore: Unsubscribe | null = null;
+
+    const unsubscribeFromAuth = onAuthStateChanged(auth, (authUser) => {
+      if (unsubscribeFromFirestore) {
+        unsubscribeFromFirestore();
+        unsubscribeFromFirestore = null;
       }
+      
+      setUser(authUser);
 
       if (authUser) {
-        setUser(authUser);
         if (db) {
           const userDocRef = doc(db, 'users', authUser.uid);
-          
-          // Set up a new real-time listener
-          unsubscribe = onSnapshot(userDocRef, (docSnap) => {
+          unsubscribeFromFirestore = onSnapshot(userDocRef, (docSnap) => {
             if (docSnap.exists()) {
-              setProfile(docSnap.data() as UserProfile);
+              const profileData = docSnap.data() as UserProfile;
+              setProfile(profileData); // Use our state setter that caches to session storage
+            } else {
+               // Profile doesn't exist yet, it will be created and set during registration/first-login
             }
-            // If the doc doesn't exist, we assume it's being created by the registration
-            // form's `createProfileIfNotExists` function, which will call setProfile itself.
+            setLoading(false);
+          }, (error) => {
+            console.error("Firestore snapshot error:", error);
+            setLoading(false);
           });
+        } else {
+          setLoading(false);
         }
       } else {
-        setUser(null);
+        // User is logged out
         setProfile(null);
-        unsubscribe = null;
+        setLoading(false);
       }
-      setLoading(false);
     });
 
-    // Cleanup both listeners on unmount
     return () => {
-      authUnsubscribe();
-      if (unsubscribe) {
-        unsubscribe();
+      unsubscribeFromAuth();
+      if (unsubscribeFromFirestore) {
+        unsubscribeFromFirestore();
       }
     };
   }, []);

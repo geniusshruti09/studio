@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, {useState} from 'react';
+import React, {useState, useRef} from 'react';
 import {useRouter} from 'next/navigation';
 import {
   createUserWithEmailAndPassword,
@@ -11,7 +11,8 @@ import {
   User,
 } from 'firebase/auth';
 import {doc, setDoc, getDoc} from 'firebase/firestore';
-import {auth, db} from '@/lib/firebase';
+import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
+import {auth, db, storage} from '@/lib/firebase';
 import {Button} from '@/components/ui/button';
 import {Card, CardContent, CardFooter} from '@/components/ui/card';
 import {Input} from '@/components/ui/input';
@@ -19,8 +20,10 @@ import {Label} from '@/components/ui/label';
 import {Tabs, TabsContent, TabsList, TabsTrigger} from '@/components/ui/tabs';
 import {useToast} from '@/hooks/use-toast';
 import {useLanguage} from '@/contexts/language-context';
-import {Loader2} from 'lucide-react';
-import {useUser} from '@/contexts/user-context';
+import {Loader2, Camera} from 'lucide-react';
+import {useUser, type UserProfile} from '@/contexts/user-context';
+import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
+
 
 const GoogleIcon = (props: React.SVGProps<SVGSVGElement>) => (
   <svg
@@ -62,27 +65,47 @@ const AuthForm = () => {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [phoneNumber, setPhoneNumber] = useState('');
+  const [address, setAddress] = useState('');
+  const [profilePictureFile, setProfilePictureFile] = useState<File | null>(null);
+  const [preview, setPreview] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const createProfileIfNotExists = async (user: User, nameFromForm?: string) => {
-    if (!db) return;
+
+  const createProfileIfNotExists = async (user: User, details?: Partial<UserProfile>) => {
+    if (!db) return null;
     const userDocRef = doc(db, 'users', user.uid);
     const docSnap = await getDoc(userDocRef);
 
+    let userProfile: UserProfile;
+
     if (!docSnap.exists()) {
       // Create a new profile document
-      const newProfile = {
+      userProfile = {
         uid: user.uid,
-        name: nameFromForm || user.displayName || 'New Farmer',
-        email: user.email || '',
-        phoneNumber: user.phoneNumber || '',
-        address: '',
-        profilePictureUrl: user.photoURL || '',
+        name: details?.name || user.displayName || 'New Farmer',
+        email: details?.email || user.email || '',
+        phoneNumber: details?.phoneNumber || user.phoneNumber || '',
+        address: details?.address || '',
+        profilePictureUrl: details?.profilePictureUrl || user.photoURL || '',
       };
-      await setDoc(userDocRef, newProfile);
-      setProfile(newProfile);
+      await setDoc(userDocRef, userProfile);
     } else {
-      // Profile exists, just set it in context
-      setProfile(docSnap.data() as any);
+        userProfile = docSnap.data() as UserProfile;
+    }
+    setProfile(userProfile);
+    return userProfile;
+  };
+
+  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const selectedFile = event.target.files?.[0];
+    if (selectedFile) {
+        setProfilePictureFile(selectedFile);
+        const reader = new FileReader();
+        reader.onloadend = () => {
+            setPreview(reader.result as string);
+        };
+        reader.readAsDataURL(selectedFile);
     }
   };
 
@@ -107,8 +130,9 @@ const AuthForm = () => {
     if (!auth) return;
     setLoading(true);
     try {
-      await signInWithEmailAndPassword(auth, email, password);
+      const result = await signInWithEmailAndPassword(auth, email, password);
       // The onAuthStateChanged listener in UserProvider will handle the redirect & profile fetching
+      await createProfileIfNotExists(result.user);
       toast({title: 'Login Successful'});
       router.push('/dashboard');
     } catch (error: any) {
@@ -120,11 +144,32 @@ const AuthForm = () => {
 
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!auth || !db) return;
+    if (!auth || !db || !storage) return;
     setLoading(true);
     try {
+      // Step 1: Create user in Auth
       const userCredential = await createUserWithEmailAndPassword(auth, email, password);
-      await createProfileIfNotExists(userCredential.user, name);
+      const user = userCredential.user;
+
+      // Step 2: Upload profile picture if it exists
+      let profilePictureUrl = '';
+      if (profilePictureFile) {
+          const storageRef = ref(storage, `profile_pictures/${user.uid}`);
+          await uploadBytes(storageRef, profilePictureFile);
+          profilePictureUrl = await getDownloadURL(storageRef);
+      }
+
+      // Step 3: Create profile in Firestore
+      const profileDetails: Partial<UserProfile> = {
+          name,
+          email,
+          phoneNumber,
+          address,
+          profilePictureUrl,
+      };
+
+      await createProfileIfNotExists(user, profileDetails);
+      
       toast({ title: "Registration Successful" });
       router.push('/dashboard');
     } catch (error: any) {
@@ -156,6 +201,25 @@ const AuthForm = () => {
   const renderRegisterTab = () => (
     <form onSubmit={handleRegister}>
       <CardContent className="space-y-4">
+         <div className="flex flex-col items-center space-y-2 mb-4">
+            <div className="relative">
+                <Avatar className="h-24 w-24">
+                    <AvatarImage src={preview || undefined} />
+                    <AvatarFallback><Camera className="h-10 w-10 text-muted-foreground" /></AvatarFallback>
+                </Avatar>
+                <Button
+                    type="button"
+                    variant="outline"
+                    size="icon"
+                    className="absolute bottom-0 right-0 rounded-full h-8 w-8"
+                    onClick={() => fileInputRef.current?.click()}
+                >
+                    <Camera className="h-4 w-4" />
+                </Button>
+                 <Input id="profile-picture-upload" type="file" accept="image/*" className="hidden" onChange={handleFileChange} ref={fileInputRef} />
+            </div>
+            <Label htmlFor="profile-picture-upload" className="text-sm text-muted-foreground cursor-pointer">Upload Picture</Label>
+        </div>
          <div className="space-y-2">
             <Label htmlFor="register-name">{t('fullName')}</Label>
             <Input id="register-name" value={name} onChange={(e) => setName(e.target.value)} placeholder={t('enterFullName')} required />
@@ -165,8 +229,16 @@ const AuthForm = () => {
             <Input id="register-email" type="email" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} required />
           </div>
           <div className="space-y-2">
+            <Label htmlFor="register-phone">Phone Number</Label>
+            <Input id="register-phone" type="tel" placeholder="Your phone number" value={phoneNumber} onChange={(e) => setPhoneNumber(e.target.value)} />
+          </div>
+           <div className="space-y-2">
+            <Label htmlFor="register-address">Address</Label>
+            <Input id="register-address" placeholder="Your address" value={address} onChange={(e) => setAddress(e.target.value)} />
+          </div>
+          <div className="space-y-2">
             <Label htmlFor="register-password">Password</Label>
-            <Input id="register-password" type="password" placeholder="Create a password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+            <Input id="register-password" type="password" placeholder="Create a password (min. 6 characters)" value={password} onChange={(e) => setPassword(e.target.value)} required />
           </div>
         <Button type="submit" disabled={loading} className="w-full">
           {loading ? <Loader2 className="animate-spin" /> : t('register')}
