@@ -1,6 +1,8 @@
+
 import type { Metadata } from 'next';
 import { Toaster } from "@/components/ui/toaster";
 import { LanguageProvider } from '@/contexts/language-context';
+import { UserProvider } from '@/contexts/user-context';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -29,8 +31,10 @@ export default function RootLayout({
       </head>
       <body className="font-body antialiased">
         <LanguageProvider>
-          {children}
-          <Toaster />
+          <UserProvider>
+            {children}
+            <Toaster />
+          </UserProvider>
         </LanguageProvider>
       </body>
     </html>

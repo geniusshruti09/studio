@@ -1,6 +1,7 @@
 
 import { initializeApp, getApps, getApp, type FirebaseOptions } from 'firebase/app';
 import { getAuth } from 'firebase/auth';
+import { getFirestore } from 'firebase/firestore';
 
 const firebaseConfig: FirebaseOptions = {
   apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
@@ -20,5 +21,7 @@ const isConfigured = isFirebaseConfigured(firebaseConfig);
 // Initialize Firebase only if the config is valid
 const app = isConfigured && !getApps().length ? initializeApp(firebaseConfig) : (getApps().length ? getApp() : null);
 const auth = app ? getAuth(app) : null;
+const db = app ? getFirestore(app) : null;
 
-export { app, auth, isConfigured };
+
+export { app, auth, db, isConfigured };

@@ -1,20 +1,87 @@
 
 "use client";
 
+import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { doc, updateDoc } from 'firebase/firestore';
+import { db } from '@/lib/firebase';
+import { useUser, type UserProfile } from '@/contexts/user-context';
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
-import { User, MapPin, Phone, LogOut } from 'lucide-react';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { User, MapPin, Phone, LogOut, Edit, Save, Loader2 } from 'lucide-react';
 import { useLanguage } from '@/contexts/language-context';
+import { Skeleton } from '@/components/ui/skeleton';
+import { useToast } from '@/hooks/use-toast';
 
 export default function ProfilePage() {
   const router = useRouter();
   const { t } = useLanguage();
+  const { user, profile, loading, setProfile } = useUser();
+  const { toast } = useToast();
+
+  const [isEditing, setIsEditing] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  const [formData, setFormData] = useState<Partial<UserProfile>>({
+    name: profile?.name || '',
+    address: profile?.address || '',
+  });
+
+  // Update form when profile data loads
+  useState(() => {
+    if (profile) {
+      setFormData({ name: profile.name, address: profile.address });
+    }
+  });
+
 
   const handleLogout = () => {
     router.push('/');
   };
+
+  const handleEditToggle = () => {
+    if (isEditing) {
+        // Reset form data if canceling edit
+        setFormData({ name: profile?.name, address: profile?.address });
+    }
+    setIsEditing(!isEditing);
+  };
+  
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { id, value } = e.target;
+    setFormData(prev => ({...prev, [id]: value}));
+  }
+
+  const handleSave = async () => {
+    if (!user || !db || !profile) return;
+    setIsSaving(true);
+    try {
+        const userDocRef = doc(db, 'users', user.uid);
+        const updatedData = {
+            name: formData.name,
+            address: formData.address,
+        };
+        await updateDoc(userDocRef, updatedData);
+        
+        // Update local profile state
+        const updatedProfile = { ...profile, ...updatedData };
+        setProfile(updatedProfile as UserProfile);
+
+        toast({ title: "Profile Updated", description: "Your details have been saved." });
+        setIsEditing(false);
+    } catch (error) {
+        console.error("Error updating profile: ", error);
+        toast({ variant: 'destructive', title: "Update Failed", description: "Could not save your details." });
+    } finally {
+        setIsSaving(false);
+    }
+  }
+
+  if (loading) {
+    return <ProfileSkeleton />;
+  }
 
   return (
     <div className="max-w-md mx-auto space-y-6">
@@ -30,29 +97,90 @@ export default function ProfilePage() {
         <CardHeader className="items-center text-center">
           <Avatar className="h-24 w-24 mb-4">
             <AvatarImage src="https://picsum.photos/200" alt="Farmer John" data-ai-hint="farmer portrait" />
-            <AvatarFallback>FJ</AvatarFallback>
+            <AvatarFallback>{profile?.name?.substring(0, 2) || 'FJ'}</AvatarFallback>
           </Avatar>
-          <CardTitle className="text-2xl">Farmer John</CardTitle>
+          {isEditing ? (
+            <div className="w-full px-6">
+                <Label htmlFor="name" className="sr-only">Name</Label>
+                <Input id="name" value={formData.name} onChange={handleInputChange} className="text-2xl font-semibold text-center" />
+            </div>
+          ) : (
+            <CardTitle className="text-2xl">{profile?.name || 'Farmer John'}</CardTitle>
+          )}
+          
+          <CardDescription>{user?.email || 'No email provided'}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="flex items-center gap-4">
-            <User className="h-5 w-5 text-muted-foreground" />
-            <span>Farmer John</span>
-          </div>
-          <div className="flex items-center gap-4">
-            <Phone className="h-5 w-5 text-muted-foreground" />
-            <span>+91 98765 43210</span>
-          </div>
-          <div className="flex items-center gap-4">
-            <MapPin className="h-5 w-5 text-muted-foreground" />
-            <span>Bhubaneswar, Odisha</span>
-          </div>
-          <Button onClick={handleLogout} variant="outline" className="w-full mt-4">
-            <LogOut className="mr-2 h-4 w-4" />
-            {t('logout')}
-          </Button>
+            <div className="flex items-center gap-4">
+              <Phone className="h-5 w-5 text-muted-foreground" />
+              <span>{profile?.phoneNumber || 'No phone number'}</span>
+            </div>
+            {isEditing ? (
+                <div className="flex items-center gap-4">
+                    <MapPin className="h-5 w-5 text-muted-foreground" />
+                    <Input id="address" value={formData.address} onChange={handleInputChange} placeholder="Your address" />
+                </div>
+            ) : (
+                <div className="flex items-center gap-4">
+                    <MapPin className="h-5 w-5 text-muted-foreground" />
+                    <span>{profile?.address || 'No address provided'}</span>
+                </div>
+            )}
         </CardContent>
+        <CardFooter className="flex-col gap-4">
+            <div className="w-full flex gap-2">
+                <Button onClick={handleEditToggle} variant={isEditing ? "secondary" : "default"} className="w-full">
+                    {isEditing ? <Save className="mr-2 h-4 w-4" /> : <Edit className="mr-2 h-4 w-4" />}
+                    {isEditing ? 'Cancel' : 'Edit Profile'}
+                </Button>
+                {isEditing && (
+                    <Button onClick={handleSave} className="w-full" disabled={isSaving}>
+                        {isSaving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
+                        Save Changes
+                    </Button>
+                )}
+            </div>
+
+            <Button onClick={handleLogout} variant="outline" className="w-full mt-2">
+                <LogOut className="mr-2 h-4 w-4" />
+                {t('logout')}
+            </Button>
+        </CardFooter>
       </Card>
     </div>
   );
 }
+
+
+const ProfileSkeleton = () => (
+    <div className="max-w-md mx-auto space-y-6">
+        <div>
+            <Skeleton className="h-8 w-48 mb-2" />
+            <Skeleton className="h-4 w-64" />
+        </div>
+        <Card>
+            <CardHeader className="items-center text-center">
+                <Skeleton className="h-24 w-24 rounded-full mb-4" />
+                <Skeleton className="h-8 w-40" />
+                <Skeleton className="h-4 w-32 mt-2" />
+            </CardHeader>
+            <CardContent className="space-y-4">
+                <div className="flex items-center gap-4">
+                    <Skeleton className="h-5 w-5 rounded" />
+                    <Skeleton className="h-5 w-48" />
+                </div>
+                <div className="flex items-center gap-4">
+                    <Skeleton className="h-5 w-5 rounded" />
+                    <Skeleton className="h-5 w-48" />
+                </div>
+                 <div className="flex items-center gap-4">
+                    <Skeleton className="h-5 w-5 rounded" />
+                    <Skeleton className="h-5 w-48" />
+                </div>
+            </CardContent>
+             <CardFooter>
+                <Skeleton className="h-10 w-full" />
+            </CardFooter>
+        </Card>
+    </div>
+)

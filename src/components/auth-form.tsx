@@ -3,8 +3,9 @@
 
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { getAuth, RecaptchaVerifier, signInWithPhoneNumber, type ConfirmationResult } from 'firebase/auth';
-import { app, isConfigured } from '@/lib/firebase';
+import { getAuth, RecaptchaVerifier, signInWithPhoneNumber, type ConfirmationResult, type UserCredential } from 'firebase/auth';
+import { doc, setDoc } from 'firebase/firestore';
+import { app, isConfigured, db } from '@/lib/firebase';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardFooter } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -24,24 +25,34 @@ const AuthForm = () => {
   const router = useRouter();
   const { toast } = useToast();
   const { t } = useLanguage();
+  const [activeTab, setActiveTab] = useState("login");
   const [otpSent, setOtpSent] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [confirmationResult, setConfirmationResult] = useState<ConfirmationResult | null>(null);
+
+  // Form state
   const [phoneNumber, setPhoneNumber] = useState('');
   const [otp, setOtp] = useState('');
-  const [confirmationResult, setConfirmationResult] = useState<ConfirmationResult | null>(null);
+  const [name, setName] = useState('');
+  const [address, setAddress] = useState('');
 
   useEffect(() => {
     if (isConfigured && app && typeof window !== 'undefined' && !window.recaptchaVerifier) {
       const auth = getAuth(app);
-      window.recaptchaVerifier = new RecaptchaVerifier(auth, 'recaptcha-container', {
-        'size': 'invisible',
-        'callback': (response: any) => {
-          // reCAPTCHA solved, allow signInWithPhoneNumber.
-        }
-      });
-      window.recaptchaVerifier.render();
+      // It's important that the container is visible, but we can make it invisible with CSS.
+      // The RecaptchaVerifier will be appended to this container.
+      const recaptchaContainer = document.getElementById('recaptcha-container');
+      if (recaptchaContainer) {
+        window.recaptchaVerifier = new RecaptchaVerifier(auth, recaptchaContainer, {
+          'size': 'invisible',
+          'callback': (response: any) => {
+            // reCAPTCHA solved, allow signInWithPhoneNumber.
+          }
+        });
+        window.recaptchaVerifier.render();
+      }
     }
-  }, [isConfigured, app]);
+  }, []);
 
   const handleSendOtp = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -52,13 +63,16 @@ const AuthForm = () => {
         setLoading(false);
         return;
     }
-
+    
+    const auth = getAuth(app);
+    const verifier = window.recaptchaVerifier;
+    if (!verifier) {
+      toast({ variant: 'destructive', title: 'Recaptcha not initialized' });
+      setLoading(false);
+      return;
+    }
+      
     try {
-      const auth = getAuth(app);
-      const verifier = window.recaptchaVerifier;
-      if (!verifier) {
-        throw new Error("Recaptcha verifier not initialized");
-      }
       // Ensure E.164 format, but assume Indian numbers for simplicity
       const formattedPhoneNumber = phoneNumber.startsWith('+91') ? phoneNumber : `+91${phoneNumber}`;
       const result = await signInWithPhoneNumber(auth, formattedPhoneNumber, verifier);
@@ -79,13 +93,18 @@ const AuthForm = () => {
       setLoading(false);
     }
   };
-
+  
   const handleVerifyOtp = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!confirmationResult) return;
     setLoading(true);
     try {
-      await confirmationResult.confirm(otp);
+      const userCredential = await confirmationResult.confirm(otp);
+      
+      if (activeTab === 'register' && db) {
+          await saveUserProfile(userCredential);
+      }
+
       toast({
         title: t('loginSuccessTitle'),
         description: t('loginSuccessDescription'),
@@ -102,20 +121,19 @@ const AuthForm = () => {
       setLoading(false);
     }
   };
-
-  const handleRegister = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!isConfigured) {
-       toast({ variant: 'destructive', title: 'Firebase Not Configured' });
-       return;
-    }
-    toast({
-      title: t('registrationSuccessTitle'),
-      description: t('registrationSuccessDescription'),
-    });
-    router.push('/dashboard');
-  };
   
+  const saveUserProfile = async (userCredential: UserCredential) => {
+      if (!db) return;
+      const user = userCredential.user;
+      const userProfile = {
+          uid: user.uid,
+          name: name,
+          phoneNumber: user.phoneNumber || phoneNumber,
+          address: address
+      };
+      await setDoc(doc(db, "users", user.uid), userProfile);
+  }
+
   const handleGoogleSignIn = () => {
     if (!isConfigured) {
         toast({ variant: 'destructive', title: 'Firebase Not Configured' });
@@ -147,7 +165,7 @@ const AuthForm = () => {
   return (
     <Card className="w-full max-w-sm shadow-xl bg-card/80 backdrop-blur-sm">
       <div id="recaptcha-container"></div>
-      <Tabs defaultValue="login">
+      <Tabs value={activeTab} onValueChange={setActiveTab}>
         <TabsList className="grid w-full grid-cols-2">
           <TabsTrigger value="login">{t('login')}</TabsTrigger>
           <TabsTrigger value="register">{t('register')}</TabsTrigger>
@@ -162,37 +180,50 @@ const AuthForm = () => {
                 </div>
               ) : (
                 <div className="space-y-2">
-                  <Label htmlFor="otp">{t('enterOtp')}</Label>
-                  <Input id="otp" type="text" inputMode="numeric" maxLength={6} placeholder="123456" required value={otp} onChange={(e) => setOtp(e.target.value)} />
+                  <Label htmlFor="otp-login">{t('enterOtp')}</Label>
+                  <Input id="otp-login" type="text" inputMode="numeric" maxLength={6} placeholder="123456" required value={otp} onChange={(e) => setOtp(e.target.value)} />
                 </div>
               )}
             </CardContent>
             <CardFooter className="flex-col gap-4">
               <Button type="submit" className="w-full" disabled={loading}>
-                {loading && <Loader2 className="animate-spin" />}
+                {loading && <Loader2 className="animate-spin mr-2" />}
                 {otpSent ? t('verifyOtp') : t('sendOtp')}
               </Button>
             </CardFooter>
           </form>
         </TabsContent>
         <TabsContent value="register">
-          <form onSubmit={handleRegister}>
+          <form onSubmit={otpSent ? handleVerifyOtp : handleSendOtp}>
             <CardContent className="space-y-4 pt-6">
-              <div className="space-y-2">
-                <Label htmlFor="name">{t('fullName')}</Label>
-                <Input id="name" placeholder={t('enterFullName')} required />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="phone-register">{t('phoneNumber')}</Label>
-                <Input id="phone-register" type="tel" placeholder={t('enterPhoneNumber')} required />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="location">{t('location')}</Label>
-                <Input id="location" placeholder={t('enterLocation')} required />
-              </div>
+              {!otpSent ? (
+                <>
+                  <div className="space-y-2">
+                    <Label htmlFor="name">{t('fullName')}</Label>
+                    <Input id="name" placeholder={t('enterFullName')} required value={name} onChange={(e) => setName(e.target.value)} />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="phone-register">{t('phoneNumber')}</Label>
+                    <Input id="phone-register" type="tel" placeholder={t('enterPhoneNumber')} required value={phoneNumber} onChange={(e) => setPhoneNumber(e.target.value)} />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="location">{t('location')}</Label>
+                    <Input id="location" placeholder={t('enterLocation')} required value={address} onChange={(e) => setAddress(e.target.value)} />
+                  </div>
+                </>
+              ) : (
+                 <div className="space-y-2">
+                    <Label htmlFor="otp-register">{t('enterOtp')}</Label>
+                    <Input id="otp-register" type="text" inputMode="numeric" maxLength={6} placeholder="123456" required value={otp} onChange={(e) => setOtp(e.target.value)} />
+                    <p className="text-sm text-muted-foreground pt-2">An OTP was sent to {phoneNumber}.</p>
+                  </div>
+              )}
             </CardContent>
             <CardFooter>
-              <Button type="submit" className="w-full">{t('register')}</Button>
+              <Button type="submit" className="w-full" disabled={loading}>
+                {loading && <Loader2 className="animate-spin mr-2" />}
+                {otpSent ? t('verifyOtp') : t('sendOtp')}
+              </Button>
             </CardFooter>
           </form>
         </TabsContent>
