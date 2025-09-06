@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useRef } from "react";
@@ -9,8 +10,8 @@ import {
   signInWithPopup,
 } from "firebase/auth";
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
-import { setDoc, doc } from "firebase/firestore";
-import { auth, db, storage } from "@/lib/firebase";
+import { auth, storage } from "@/lib/firebase";
+import { useUser } from "@/contexts/user-context";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -59,6 +60,7 @@ const GoogleIcon = (props: React.SVGProps<SVGSVGElement>) => (
 
 const AuthForm: React.FC = () => {
   const router = useRouter();
+  const { createProfile } = useUser();
 
   const [activeTab, setActiveTab] = useState("login");
   const [loading, setLoading] = useState(false);
@@ -90,11 +92,7 @@ const AuthForm: React.FC = () => {
     const provider = new GoogleAuthProvider();
     try {
       const result = await signInWithPopup(auth, provider);
-      await setDoc(doc(db, "users", result.user.uid), {
-        name: result.user.displayName,
-        email: result.user.email,
-        profilePictureUrl: result.user.photoURL,
-      });
+      await createProfile(result.user);
       router.push("/dashboard");
     } catch (error: any) {
       alert("Google Sign-In Failed: " + error.message);
@@ -126,15 +124,14 @@ const AuthForm: React.FC = () => {
       const user = userCredential.user;
 
       let profilePictureUrl = "";
-      if (profilePictureFile) {
+      if (profilePictureFile && storage) {
         const storageRef = ref(storage, `profile_pictures/${user.uid}`);
         await uploadBytes(storageRef, profilePictureFile);
         profilePictureUrl = await getDownloadURL(storageRef);
       }
-
-      await setDoc(doc(db, "users", user.uid), {
+      
+      await createProfile(user, {
         name,
-        email,
         phoneNumber,
         address,
         profilePictureUrl,
