@@ -1,8 +1,9 @@
 // rewardService.js
-import { db, auth } from "@/lib/firebase";
+import { getFirebaseServices } from "@/lib/firebase";
 import { doc, getDoc, updateDoc, setDoc, serverTimestamp } from "firebase/firestore";
 
 export async function claimDailyReward() {
+  const { auth, db } = await getFirebaseServices();
   const user = auth.currentUser;
   if (!user) return;
 

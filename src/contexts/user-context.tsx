@@ -3,8 +3,8 @@
 
 import React, { createContext, useState, useContext, useEffect, ReactNode } from 'react';
 import { type User, onAuthStateChanged } from 'firebase/auth';
-import { doc, onSnapshot, Unsubscribe, setDoc, getDoc } from 'firebase/firestore';
-import { auth, db } from '@/lib/firebase';
+import { doc, onSnapshot, Unsubscribe, setDoc, getDoc, type Firestore } from 'firebase/firestore';
+import { getFirebaseServices, type auth, type db } from '@/lib/firebase';
 
 export interface UserProfile {
   uid: string;
@@ -29,17 +29,26 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<User | null>(null);
   const [profile, setProfileState] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
+  const [firebaseServices, setFirebaseServices] = useState<{ auth: typeof auth; db: typeof db } | null>(null);
+
+  useEffect(() => {
+    getFirebaseServices().then(setFirebaseServices).catch(console.error);
+  }, []);
 
   const setProfile = (profileData: UserProfile | null) => {
-    if (profileData) {
-      sessionStorage.setItem('userProfile', JSON.stringify(profileData));
-    } else {
-      sessionStorage.removeItem('userProfile');
+    if (typeof window !== 'undefined') {
+        if (profileData) {
+            sessionStorage.setItem('userProfile', JSON.stringify(profileData));
+        } else {
+            sessionStorage.removeItem('userProfile');
+        }
     }
     setProfileState(profileData);
   }
 
   const createProfile = async (user: User, details?: Partial<UserProfile>): Promise<UserProfile | null> => {
+    if (!firebaseServices) return null;
+    const { db } = firebaseServices;
     const userDocRef = doc(db, 'users', user.uid);
     const docSnap = await getDoc(userDocRef);
 
@@ -64,23 +73,26 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
 
 
   useEffect(() => {
-    try {
-      const cachedProfile = sessionStorage.getItem('userProfile');
-      if (cachedProfile) {
-        setProfileState(JSON.parse(cachedProfile));
-      }
-    } catch (error) {
-      console.error("Could not parse cached user profile", error);
-      sessionStorage.removeItem('userProfile');
+    if (typeof window !== 'undefined') {
+        try {
+            const cachedProfile = sessionStorage.getItem('userProfile');
+            if (cachedProfile) {
+                setProfileState(JSON.parse(cachedProfile));
+            }
+        } catch (error) {
+            console.error("Could not parse cached user profile", error);
+            sessionStorage.removeItem('userProfile');
+        }
     }
   }, []);
 
   useEffect(() => {
-    if (!auth) {
-        setLoading(false);
+    if (!firebaseServices) {
         return;
-    };
+    }
+    setLoading(true);
 
+    const { auth, db } = firebaseServices;
     let unsubscribeFromFirestore: Unsubscribe | null = null;
 
     const unsubscribeFromAuth = onAuthStateChanged(auth, (authUser) => {
@@ -92,15 +104,12 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
       setUser(authUser);
 
       if (authUser) {
-        setLoading(true);
-        
         const userDocRef = doc(db, 'users', authUser.uid);
         unsubscribeFromFirestore = onSnapshot(userDocRef, (docSnap) => {
           if (docSnap.exists()) {
             const profileData = docSnap.data() as UserProfile;
             setProfile(profileData); 
           } else {
-            // If user exists in auth but not firestore, create their profile
             createProfile(authUser);
           }
           setLoading(false);
@@ -121,8 +130,7 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
         unsubscribeFromFirestore();
       }
     };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [firebaseServices]);
 
   return (
     <UserContext.Provider value={{ user, profile, loading, setProfile, createProfile }}>

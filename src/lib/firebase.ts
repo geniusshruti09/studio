@@ -13,24 +13,52 @@ const firebaseConfig = {
   appId: "1:127087903715:web:bf0d2388923a68e70b56d6",
 };
 
-// Initialize Firebase
-const app: FirebaseApp = !getApps().length ? initializeApp(firebaseConfig) : getApp();
-
-const auth: Auth = getAuth(app);
-const db: Firestore = getFirestore(app);
-const storage: FirebaseStorage = getStorage(app);
-
-// Enable persistence only on the client-side
-if (typeof window !== 'undefined') {
-  try {
-    enableIndexedDbPersistence(db);
-  } catch (err: any) {
-    if (err.code == 'failed-precondition') {
-      console.warn('Firestore offline persistence failed: multiple tabs open.');
-    } else if (err.code == 'unimplemented') {
-      console.warn('Firestore offline persistence is not supported in this browser.');
-    }
-  }
+interface FirebaseServices {
+  app: FirebaseApp;
+  auth: Auth;
+  db: Firestore;
+  storage: FirebaseStorage;
 }
 
-export { app, auth, db, storage };
+let services: FirebaseServices | null = null;
+let persistenceEnabled = false;
+
+// This promise will resolve when Firebase is initialized and persistence is enabled.
+const firebaseReadyPromise = new Promise<FirebaseServices>(async (resolve) => {
+  const app: FirebaseApp = !getApps().length ? initializeApp(firebaseConfig) : getApp();
+  const auth: Auth = getAuth(app);
+  const db: Firestore = getFirestore(app);
+  const storage: FirebaseStorage = getStorage(app);
+
+  // Enable persistence only on the client-side
+  if (typeof window !== 'undefined' && !persistenceEnabled) {
+    try {
+      await enableIndexedDbPersistence(db);
+      persistenceEnabled = true;
+    } catch (err: any) {
+      if (err.code == 'failed-precondition') {
+        console.warn('Firestore offline persistence failed: multiple tabs open.');
+        // This is a normal scenario in dev with hot-reloading, so we can treat it as success.
+        persistenceEnabled = true;
+      } else if (err.code == 'unimplemented') {
+        console.warn('Firestore offline persistence is not supported in this browser.');
+      }
+    }
+  }
+
+  services = { app, auth, db, storage };
+  resolve(services);
+});
+
+// Export a function that returns the promise.
+// Components can await this to ensure Firebase is ready.
+export const getFirebaseServices = () => firebaseReadyPromise;
+
+// For components that need synchronous access after initial load,
+// you can export the services directly. But be cautious.
+export const { app, auth, db, storage } = {
+  app: getApp(),
+  auth: getAuth(),
+  db: getFirestore(),
+  storage: getStorage()
+};

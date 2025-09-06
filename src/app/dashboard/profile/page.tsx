@@ -89,7 +89,7 @@ export default function ProfilePage() {
   };
 
   const handleSave = async () => {
-    if (!user || !profile || !storage) {
+    if (!user || !profile || !storage || !db) {
         toast({ variant: 'destructive', title: "Save Failed", description: "User session not found." });
         return;
     }
