@@ -281,5 +281,3 @@ const ProfileSkeleton = () => {
         </div>
     )
 }
-
-    
