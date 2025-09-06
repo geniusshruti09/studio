@@ -11,13 +11,14 @@ import { Languages, Loader2, Send, ImagePlus } from 'lucide-react';
 import { translateCommunityPost } from '@/ai/flows/translate-community-posts';
 import { useToast } from '@/hooks/use-toast';
 import { useLanguage } from '@/contexts/language-context';
+import { useUser } from '@/contexts/user-context';
 
 const initialPosts = [
   {
     id: 1,
     user: 'Ramesh K.',
-    avatar: 'https://picsum.photos/id/1011/50/50',
-    image: 'https://picsum.photos/seed/wheat/600/400',
+    avatar: 'https://i.pravatar.cc/150?u=ramesh',
+    image: 'https://images.unsplash.com/photo-1560493676-04071c5f467b?q=80&w=1974&auto=format&fit=crop',
     imageHint: 'wheat field',
     originalText: 'My tomato plants are growing well this season! Using organic fertilizer.',
     translatedText: null as string | null,
@@ -27,8 +28,8 @@ const initialPosts = [
   {
     id: 2,
     user: 'Sunita M.',
-    avatar: 'https://picsum.photos/id/1027/50/50',
-    image: 'https://picsum.photos/seed/storage/600/400',
+    avatar: 'https://i.pravatar.cc/150?u=sunita',
+    image: 'https://images.unsplash.com/photo-1615486511389-1835c635c3c1?q=80&w=2070&auto=format&fit=crop',
     imageHint: 'grain storage',
     originalText: 'गेहूं की अच्छी फसल। भंडारण के लिए कोई सलाह?',
     translatedText: null,
@@ -38,8 +39,8 @@ const initialPosts = [
   {
     id: 3,
     user: 'Deepak P.',
-    avatar: 'https://picsum.photos/id/1005/50/50',
-    image: 'https://picsum.photos/seed/ricepaddy/600/400',
+    avatar: 'https://i.pravatar.cc/150?u=deepak',
+    image: 'https://images.unsplash.com/photo-1597402888434-2491139366f4?q=80&w=1974&auto=format&fit=crop',
     imageHint: 'paddy field sunset',
     originalText: 'ମୋର ଧାନ ଫସଲରେ ଏକ ନୂଆ ପୋକ ଦେଖାଯାଉଛି। କିଛି ପ୍ରତିକାର ଅଛି କି?',
     translatedText: null,
@@ -54,6 +55,7 @@ export default function CommunityClient() {
   const [posts, setPosts] = useState(initialPosts);
   const { toast } = useToast();
   const { t } = useLanguage();
+  const { profile } = useUser();
   const [showTranslated, setShowTranslated] = useState<{[key: number]: boolean}>({});
 
   const handleTranslate = async (postId: number, text: string, targetLanguage: string) => {
@@ -131,10 +133,10 @@ export default function CommunityClient() {
         <CardHeader>
           <div className="flex items-center gap-3">
             <Avatar>
-              <AvatarImage src="https://picsum.photos/seed/farmerphone/100/100" alt="Farmer using phone" />
-              <AvatarFallback>FJ</AvatarFallback>
+              <AvatarImage src={profile?.profilePictureUrl} alt={profile?.name} />
+              <AvatarFallback>{profile?.name?.substring(0,2) || 'FJ'}</AvatarFallback>
             </Avatar>
-            <Textarea placeholder={t('shareYourMind')} className="flex-grow" />
+            <Textarea placeholder={t('shareYourMind', { name: profile?.name || 'Farmer' })} className="flex-grow" />
           </div>
         </CardHeader>
         <CardFooter className="flex justify-between">

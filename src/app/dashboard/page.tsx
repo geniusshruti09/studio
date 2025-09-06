@@ -3,6 +3,7 @@
 
 import DashboardCarousel from '@/components/dashboard-carousel';
 import WeatherWidget from '@/components/weather-widget';
+import SmartIrrigationWidget from '@/components/smart-irrigation-widget';
 import SoilHealthPassport from '@/components/soil-health-passport';
 import QuickActions from '@/components/quick-actions';
 import CommunityPreview from '@/components/community-preview';
@@ -14,8 +15,8 @@ export default function DashboardPage() {
   const { profile } = useUser();
 
   const welcomeMessage = profile?.name 
-    ? t('welcome').replace('Farmer John', profile.name) 
-    : t('welcome');
+    ? t('welcome', { name: profile.name })
+    : t('welcome', { name: 'Farmer' });
 
   return (
     <div className="space-y-6">
@@ -30,6 +31,7 @@ export default function DashboardPage() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 space-y-6">
           <WeatherWidget />
+          <SmartIrrigationWidget />
           <QuickActions />
         </div>
         <div className="space-y-6">

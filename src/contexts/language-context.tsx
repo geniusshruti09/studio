@@ -11,7 +11,7 @@ type Translations = {
 interface LanguageContextType {
   language: Language;
   setLanguage: (language: Language) => void;
-  t: (key: string) => string;
+  t: (key: string, values?: {[key: string]: string | number}) => string;
 }
 
 const translations: Translations = {
@@ -41,7 +41,7 @@ const translations: Translations = {
     odia: 'ଓଡ଼ିଆ (Odia)',
 
     // Dashboard
-    welcome: "Welcome, Farmer John",
+    welcome: "Welcome, {{name}}",
     farmOverview: "Here's your farm's overview for today.",
 
     // Weather Widget
@@ -59,6 +59,7 @@ const translations: Translations = {
     forecastMarketPrices: "Forecast market prices",
     smartIrrigation: "Smart Irrigation",
     wateringAdvice: "Watering advice (coming soon)",
+    aiWateringAdvice: "AI-powered advice based on today's weather.",
 
     // Soil Health Passport
     soilHealthPassport: "Soil Health Passport",
@@ -136,7 +137,7 @@ const translations: Translations = {
     // Community Page
     communityTitle: "Farmer Community",
     communityDesc: "Connect with other farmers, share tips, and get advice.",
-    shareYourMind: "Share what's on your mind, Farmer John...",
+    shareYourMind: "Share what's on your mind, {{name}}...",
     post: "Post",
     translateToEnglish: "Translate to English",
     showOriginal: "Show Original",
@@ -177,7 +178,7 @@ const translations: Translations = {
     odia: 'ଓଡ଼ିଆ (Odia)',
 
     // Dashboard
-    welcome: "नमस्ते, किसान जॉन",
+    welcome: "नमस्ते, {{name}}",
     farmOverview: "आज के लिए आपके खेत का अवलोकन यहाँ है।",
 
     // Weather Widget
@@ -195,6 +196,7 @@ const translations: Translations = {
     forecastMarketPrices: "बाजार की कीमतों का पूर्वानुमान",
     smartIrrigation: "स्मार्ट सिंचाई",
     wateringAdvice: "पानी देने की सलाह (जल्द आ रहा है)",
+    aiWateringAdvice: "आज के मौसम पर आधारित एआई-संचालित सलाह।",
 
     // Soil Health Passport
     soilHealthPassport: "मृदा स्वास्थ्य पासपोर्ट",
@@ -272,7 +274,7 @@ const translations: Translations = {
     // Community Page
     communityTitle: "किसान समुदाय",
     communityDesc: "अन्य किसानों से जुड़ें, सुझाव साझा करें और सलाह लें।",
-    shareYourMind: "किसान जॉन, आपके मन में क्या है, साझा करें...",
+    shareYourMind: "{{name}}, आपके मन में क्या है, साझा करें...",
     post: "पोस्ट",
     translateToEnglish: "अंग्रेजी में अनुवाद करें",
     showOriginal: "मूल दिखाएँ",
@@ -313,7 +315,7 @@ const translations: Translations = {
     odia: 'ଓଡ଼ିଆ (Odia)',
 
     // Dashboard
-    welcome: "ସ୍ୱାଗତ, କୃଷକ ଜନ୍",
+    welcome: "ସ୍ୱାଗତ, {{name}}",
     farmOverview: "ଆଜି ପାଇଁ ଆପଣଙ୍କ ଫାର୍ମର ସମୀକ୍ଷା ଏଠାରେ ଅଛି।",
 
     // Weather Widget
@@ -331,6 +333,7 @@ const translations: Translations = {
     forecastMarketPrices: "ବଜାର ମୂଲ୍ୟର ପୂର୍ବାନୁମାନ କରନ୍ତୁ",
     smartIrrigation: "ସ୍ମାର୍ଟ ଜଳସେଚନ",
     wateringAdvice: "ଜଳସେଚନ ପରାମର୍ଶ (ଶୀଘ୍ର ଆସୁଛି)",
+    aiWateringAdvice: "ଆଜିର ପାଣିପାଗ ଉପରେ ଆଧାରିତ AI-ଚାଳିତ ପରାମର୍ଶ।",
 
     // Soil Health Passport
     soilHealthPassport: "ମୃତ୍ତିକା ସ୍ୱାସ୍ଥ୍ୟ ପାସପୋର୍ଟ",
@@ -408,7 +411,7 @@ const translations: Translations = {
     // Community Page
     communityTitle: "କୃଷକ ସମ୍ପ୍ରଦାୟ",
     communityDesc: "ଅନ୍ୟ କୃଷକମାନଙ୍କ ସହିତ ସଂଯୋଗ କରନ୍ତୁ, ଟିପ୍ସ ସେୟାର କରନ୍ତୁ, ଏବଂ ପରାମର୍ଶ ପାଆନ୍ତୁ।",
-    shareYourMind: "କୃଷକ ଜନ୍, ଆପଣଙ୍କ ମନରେ କ'ଣ ଅଛି ସେୟାର କରନ୍ତୁ...",
+    shareYourMind: "{{name}}, ଆପଣଙ୍କ ମନରେ କ'ଣ ଅଛି ସେୟାର କରନ୍ତୁ...",
     post: "ପୋଷ୍ଟ କରନ୍ତୁ",
     translateToEnglish: "ଇଂରାଜୀରେ ଅନୁବାଦ କରନ୍ତୁ",
     showOriginal: "ମୂଳ ଦେଖାନ୍ତୁ",
@@ -430,8 +433,14 @@ const LanguageContext = createContext<LanguageContextType | undefined>(undefined
 export const LanguageProvider = ({ children }: { children: ReactNode }) => {
   const [language, setLanguage] = useState<Language>('en');
 
-  const t = (key: string): string => {
-    return translations[language][key] || key;
+  const t = (key: string, values?: {[key: string]: string | number}): string => {
+    let translation = translations[language][key] || key;
+    if (values) {
+      Object.keys(values).forEach(valueKey => {
+        translation = translation.replace(`{{${valueKey}}}`, String(values[valueKey]));
+      });
+    }
+    return translation;
   };
 
   return (
