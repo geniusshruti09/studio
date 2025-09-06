@@ -1,5 +1,5 @@
 // leaderboardService.js
-import { db } from "./firebaseConfig";
+import { db } from "@/lib/firebase";
 import { collection, query, orderBy, limit, getDocs } from "firebase/firestore";
 
 export async function getLeaderboard() {

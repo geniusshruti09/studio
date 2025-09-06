@@ -1,4 +1,3 @@
-
 // lib/firebase.ts
 import { initializeApp, getApp, getApps, type FirebaseApp } from "firebase/app";
 import { getAuth, type Auth } from "firebase/auth";
@@ -21,14 +20,17 @@ const auth: Auth = getAuth(app);
 const db: Firestore = getFirestore(app);
 const storage: FirebaseStorage = getStorage(app);
 
+// Enable persistence only on the client-side
 if (typeof window !== 'undefined') {
-  enableIndexedDbPersistence(db).catch((err) => {
+  try {
+    enableIndexedDbPersistence(db);
+  } catch (err: any) {
     if (err.code == 'failed-precondition') {
       console.warn('Firestore offline persistence failed: multiple tabs open.');
     } else if (err.code == 'unimplemented') {
       console.warn('Firestore offline persistence is not supported in this browser.');
     }
-  });
+  }
 }
 
 export { app, auth, db, storage };

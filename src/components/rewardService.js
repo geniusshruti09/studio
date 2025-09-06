@@ -1,5 +1,5 @@
 // rewardService.js
-import { db, auth } from "./firebaseConfig";
+import { db, auth } from "@/lib/firebase";
 import { doc, getDoc, updateDoc, setDoc, serverTimestamp } from "firebase/firestore";
 
 export async function claimDailyReward() {
