@@ -9,3 +9,4 @@ import '@/ai/flows/community-translation-flow.ts';
 import '@/ai/flows/crop-recommendation-flow.ts';
 import '@/ai/flows/market-prediction-flow.ts';
 import '@/ai/flows/disease-detection-flow.ts';
+import '@/ai/flows/farm-guide-chatbot-flow.ts';
