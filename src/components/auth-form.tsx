@@ -80,11 +80,9 @@ const AuthForm = () => {
     let userProfile: UserProfile;
 
     if (!docSnap.exists()) {
-      // For Google Sign-In, user.displayName and user.photoURL will be available.
-      // For email sign-up, they will come from the 'details' object.
       userProfile = {
         uid: user.uid,
-        name: details?.name || user.displayName || 'New Farmer',
+        name: details?.name || user.displayName || 'New User',
         email: user.email || '',
         phoneNumber: details?.phoneNumber || user.phoneNumber || '',
         address: details?.address || '',
@@ -128,11 +126,12 @@ const AuthForm = () => {
   
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!auth) return;
+    if (!auth || !db) return;
     setLoading(true);
     try {
       const result = await signInWithEmailAndPassword(auth, email, password);
-      // The onAuthStateChanged listener in UserProvider will handle the redirect & profile fetching
+      // The onAuthStateChanged listener in UserProvider will handle profile fetching.
+      // But we can call it here to make sure profile exists if they somehow skipped registration.
       await createProfileIfNotExists(result.user);
       toast({title: 'Login Successful'});
       router.push('/dashboard');
@@ -278,3 +277,5 @@ const AuthForm = () => {
 };
 
 export default AuthForm;
+
+    

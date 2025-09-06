@@ -5,7 +5,6 @@ import React, { createContext, useState, useContext, useEffect, ReactNode } from
 import { type User, onAuthStateChanged } from 'firebase/auth';
 import { doc, onSnapshot, Unsubscribe } from 'firebase/firestore';
 import { auth, db } from '@/lib/firebase';
-import { useRouter } from 'next/navigation';
 
 export interface UserProfile {
   uid: string;
@@ -40,7 +39,6 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
   }
 
   useEffect(() => {
-    // Check for cached profile on initial load
     try {
       const cachedProfile = sessionStorage.getItem('userProfile');
       if (cachedProfile) {
@@ -69,14 +67,13 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
       setUser(authUser);
 
       if (authUser) {
+        setLoading(true);
         if (db) {
           const userDocRef = doc(db, 'users', authUser.uid);
           unsubscribeFromFirestore = onSnapshot(userDocRef, (docSnap) => {
             if (docSnap.exists()) {
               const profileData = docSnap.data() as UserProfile;
-              setProfile(profileData); // Use our state setter that caches to session storage
-            } else {
-               // Profile doesn't exist yet, it will be created and set during registration/first-login
+              setProfile(profileData); 
             }
             setLoading(false);
           }, (error) => {
@@ -87,7 +84,6 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
           setLoading(false);
         }
       } else {
-        // User is logged out
         setProfile(null);
         setLoading(false);
       }
@@ -115,3 +111,5 @@ export const useUser = () => {
   }
   return context;
 };
+
+    

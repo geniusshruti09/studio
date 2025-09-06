@@ -29,7 +29,6 @@ export default function Home() {
 
   return (
     <div className="flex flex-col items-center justify-center min-h-screen w-full bg-background relative overflow-hidden">
-      {/* Background decoration */}
       <div className="absolute inset-0 bg-gradient-to-b from-primary/10 to-accent/10 z-0"></div>
       <div className="absolute -bottom-1/3 -left-1/4 w-96 h-96 bg-primary/20 rounded-full filter blur-3xl opacity-50 animate-pulse"></div>
       <div className="absolute -top-1/3 -right-1/4 w-96 h-96 bg-accent/20 rounded-full filter blur-3xl opacity-50 animate-pulse animation-delay-4000"></div>
@@ -53,3 +52,5 @@ export default function Home() {
     </div>
   );
 }
+
+    

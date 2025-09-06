@@ -11,13 +11,11 @@ export default function AuthWrapper({ children }: { children: React.ReactNode })
   const router = useRouter();
 
   useEffect(() => {
-    // If not loading and no user, redirect to login page
     if (!loading && !user) {
       router.replace('/');
     }
   }, [user, loading, router]);
 
-  // While loading, show a skeleton screen
   if (loading || !user) {
     return (
       <div className="flex flex-col h-screen bg-background">
@@ -50,6 +48,7 @@ export default function AuthWrapper({ children }: { children: React.ReactNode })
     );
   }
 
-  // If user is logged in, render the children
   return <>{children}</>;
 }
+
+    

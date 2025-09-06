@@ -109,7 +109,8 @@ export default function ProfilePage() {
 
         await updateDoc(userDocRef, updatedData);
         
-        setProfile({ ...profile, ...updatedData }); 
+        const newProfile = { ...profile, ...updatedData };
+        setProfile(newProfile);
 
         toast({ title: "Profile Updated", description: "Your details have been saved." });
         setIsEditing(false);
@@ -207,11 +208,11 @@ export default function ProfilePage() {
             ) : (
                 <>
                   <div className="flex items-start gap-4">
-                    <Phone className="h-5 w-5 text-muted-foreground" />
+                    <Phone className="h-5 w-5 text-muted-foreground mt-1" />
                     <span>{profile?.phoneNumber || 'No phone number provided'}</span>
                   </div>
                   <div className="flex items-start gap-4">
-                      <MapPin className="h-5 w-5 text-muted-foreground" />
+                      <MapPin className="h-5 w-5 text-muted-foreground mt-1" />
                       <span>{profile?.address || 'No address provided'}</span>
                   </div>
                 </>
@@ -257,14 +258,17 @@ const ProfileSkeleton = () => {
                 <CardHeader className="items-center text-center">
                     <Skeleton className="h-24 w-24 rounded-full mb-4" />
                     <Skeleton className="h-8 w-40" />
-                    <Skeleton className="h-4 w-32 mt-2" />
                 </CardHeader>
-                <CardContent className="space-y-4">
+                <CardContent className="space-y-4 pt-6">
                     <div className="flex items-center gap-4">
                         <Skeleton className="h-5 w-5 rounded" />
                         <Skeleton className="h-5 w-48" />
                     </div>
                     <div className="flex items-center gap-4">
+                        <Skeleton className="h-5 w-5 rounded" />
+                        <Skeleton className="h-5 w-48" />
+                    </div>
+                     <div className="flex items-center gap-4">
                         <Skeleton className="h-5 w-5 rounded" />
                         <Skeleton className="h-5 w-48" />
                     </div>
@@ -277,3 +281,5 @@ const ProfileSkeleton = () => {
         </div>
     )
 }
+
+    
