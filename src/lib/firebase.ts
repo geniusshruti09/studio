@@ -21,24 +21,24 @@ const auth = getAuth(app);
 const storage = getStorage(app);
 let db: Firestore;
 
-// Initialize Firestore with offline persistence
+// Initialize Firestore with offline persistence, handling multi-tab scenario
 try {
   db = getFirestore(app);
-  enableIndexedDbPersistence(db);
-} catch (error: any) {
-  if (error.code === 'failed-precondition') {
-    // This error happens when multiple tabs are open.
-    // The previously initialized db instance is used in this case.
-    console.warn("Firestore offline persistence failed to initialize. This can happen with multiple tabs open.");
+  enableIndexedDbPersistence(db)
+    .catch((err) => {
+      if (err.code === 'failed-precondition') {
+        // This error happens when multiple tabs are open.
+        // Persistence can only be enabled in one tab at a time.
+        console.warn("Firestore offline persistence failed to initialize. This can happen with multiple tabs open. The app will continue with persistence enabled in the primary tab.");
+      } else if (err.code === 'unimplemented') {
+        // Some browsers do not support IndexedDB.
+        console.warn("This browser does not support offline persistence for Firestore.");
+      }
+    });
+} catch (error) {
+    console.error("Error initializing Firestore:", error);
+    // Fallback to a non-persistent firestore instance if something else goes wrong.
     db = getFirestore(app);
-  } else if (error.code === 'unimplemented') {
-    // Some browsers do not support IndexedDB.
-    console.warn("This browser does not support offline persistence.");
-    db = getFirestore(app);
-  } else {
-    console.error("Firestore initialization error:", error);
-    db = getFirestore(app); // Fallback to default firestore instance
-  }
 }
 
 

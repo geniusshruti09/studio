@@ -20,13 +20,13 @@ const carouselItems = [
     tip: "AI-driven suggestions for better yield",
     },
     {
-    image: "https://picsum.photos/seed/farmersmartphone/1200/400",
+    image: "https://www.cultyvate.com/wp-content/uploads/2023/02/Farmer-Empowered-with-mobile-tech.jpg",
     imageHint: "farmers smartphone",
     tip: "Connect with fellow farmers in your area",
     },
     {
     image: "https://picsum.photos/id/375/1200/400",
-    imageHint: "crop harvest",
+    imageHint: "",
     tip: "Get 7-day price forecasts for your crops",
     },
 ];
