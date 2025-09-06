@@ -13,9 +13,15 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { useNotificationStore } from "@/hooks/use-notification-store";
-import { LineChart, Bell, Settings, X } from "lucide-react";
+import { LineChart, Bell, Settings, X, Bug } from "lucide-react";
 
 const notifications = [
+    {
+        icon: Bug,
+        title: "Pest Attack Alert: Aphids",
+        description: "Aphids detected in your north field. Immediate action recommended.",
+        time: "2m ago",
+    },
     {
         icon: LineChart,
         title: "Tomato Prices Up in Bhubaneswar",
@@ -55,7 +61,7 @@ export function NotificationSidebar() {
             <div className="space-y-4">
                 {notifications.map((item, index) => (
                     <div key={index} className="flex items-start gap-4">
-                        <div className="p-2 bg-primary/10 text-primary rounded-full mt-1">
+                        <div className={`p-2 rounded-full mt-1 ${item.icon === Bug ? 'bg-destructive/10 text-destructive' : 'bg-primary/10 text-primary'}`}>
                             <item.icon className="h-5 w-5" />
                         </div>
                         <div className="flex-grow">
@@ -72,6 +78,10 @@ export function NotificationSidebar() {
         <div className="py-4">
             <h3 className="font-semibold mb-2 flex items-center gap-2"><Settings className="h-4 w-4"/> Notification Settings</h3>
             <div className="flex items-center justify-between">
+                <Label htmlFor="pest-alerts" className="font-normal">Pest Attack Alerts</Label>
+                <Switch id="pest-alerts" defaultChecked />
+            </div>
+            <div className="flex items-center justify-between mt-2">
                 <Label htmlFor="price-alerts" className="font-normal">Market Price Alerts</Label>
                 <Switch id="price-alerts" defaultChecked />
             </div>
