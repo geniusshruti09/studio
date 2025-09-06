@@ -58,8 +58,10 @@ const translations: Translations = {
     marketPredictor: "Market Predictor",
     forecastMarketPrices: "Forecast market prices",
     smartIrrigation: "Smart Irrigation",
-    wateringAdvice: "Watering advice (coming soon)",
+    wateringAdvice: "Watering advice",
     aiWateringAdvice: "AI-powered advice based on today's weather.",
+    cropGuide: "Crop Guide",
+    learnAboutCrops: "Learn about various crops",
 
     // Soil Health Passport
     soilHealthPassport: "Soil Health Passport",
@@ -151,6 +153,18 @@ const translations: Translations = {
     editProfile: "Edit Profile",
     saveChanges: "Save Changes",
     cancel: "Cancel",
+
+    // Crop Guide Page
+    cropGuideTitle: "Crop Guide",
+    cropGuideDesc: "Learn about different crops, their growing conditions, and best practices.",
+    rice: "Rice",
+    riceDesc: "Requires significant water and labor. Best grown in flooded paddies in tropical climates.",
+    wheat: "Wheat",
+    wheatDesc: "A staple grain grown worldwide. Prefers temperate climates and well-drained soil.",
+    tomatoes: "Tomatoes",
+    tomatoesDesc: "Popular fruit vegetable. Needs plenty of sun and can be grown in fields or greenhouses.",
+    potatoes: "Potatoes",
+    potatoesDesc: "Versatile tuber crop. Grows well in cool climates with loose, sandy soil.",
   },
   hi: {
     login: 'लॉग इन करें',
@@ -195,8 +209,10 @@ const translations: Translations = {
     marketPredictor: "बाजार भविष्यवक्ता",
     forecastMarketPrices: "बाजार की कीमतों का पूर्वानुमान",
     smartIrrigation: "स्मार्ट सिंचाई",
-    wateringAdvice: "पानी देने की सलाह (जल्द आ रहा है)",
+    wateringAdvice: "पानी देने की सलाह",
     aiWateringAdvice: "आज के मौसम पर आधारित एआई-संचालित सलाह।",
+    cropGuide: "फसल गाइड",
+    learnAboutCrops: "विभिन्न फसलों के बारे में जानें",
 
     // Soil Health Passport
     soilHealthPassport: "मृदा स्वास्थ्य पासपोर्ट",
@@ -288,6 +304,18 @@ const translations: Translations = {
     editProfile: "प्रोफ़ाइल संपादित करें",
     saveChanges: "परिवर्तनों को सुरक्षित करें",
     cancel: "रद्द करें",
+    
+    // Crop Guide Page
+    cropGuideTitle: "फसल गाइड",
+    cropGuideDesc: "विभिन्न फसलों, उनकी बढ़ती परिस्थितियों और सर्वोत्तम प्रथाओं के बारे में जानें।",
+    rice: "चावल",
+    riceDesc: "पर्याप्त पानी और श्रम की आवश्यकता है। उष्णकटिबंधीय जलवायु में बाढ़ वाले धान के खेतों में सबसे अच्छा उगाया जाता है।",
+    wheat: "गेहूँ",
+    wheatDesc: "दुनिया भर में उगाया जाने वाला एक मुख्य अनाज। समशीतोष्ण जलवायु और अच्छी जल निकासी वाली मिट्टी पसंद करता है।",
+    tomatoes: "टमाटर",
+    tomatoesDesc: "लोकप्रिय फल सब्जी। बहुत धूप की जरूरत है और इसे खेतों या ग्रीनहाउस में उगाया जा सकता है।",
+    potatoes: "आलू",
+    potatoesDesc: "बहुमुखी कंद फसल। ढीली, रेतीली मिट्टी के साथ ठंडी जलवायु में अच्छी तरह से बढ़ता है।",
   },
   or: {
     login: 'ଲଗଇନ୍ କରନ୍ତୁ',
@@ -332,8 +360,10 @@ const translations: Translations = {
     marketPredictor: "ବଜାର ପୂର୍ବାନୁମାନକାରୀ",
     forecastMarketPrices: "ବଜାର ମୂଲ୍ୟର ପୂର୍ବାନୁମାନ କରନ୍ତୁ",
     smartIrrigation: "ସ୍ମାର୍ଟ ଜଳସେଚନ",
-    wateringAdvice: "ଜଳସେଚନ ପରାମର୍ଶ (ଶୀଘ୍ର ଆସୁଛି)",
+    wateringAdvice: "ଜଳସେଚନ ପରାମର୍ଶ",
     aiWateringAdvice: "ଆଜିର ପାଣିପାଗ ଉପରେ ଆଧାରିତ AI-ଚାଳିତ ପରାମର୍ଶ।",
+    cropGuide: "ଫସଲ ଗାଇଡ୍",
+    learnAboutCrops: "ବିଭିନ୍ନ ଫସଲ ବିଷୟରେ ଜାଣନ୍ତୁ",
 
     // Soil Health Passport
     soilHealthPassport: "ମୃତ୍ତିକା ସ୍ୱାସ୍ଥ୍ୟ ପାସପୋର୍ଟ",
@@ -425,6 +455,18 @@ const translations: Translations = {
     editProfile: "ପ୍ରୋଫାଇଲ୍ ସମ୍ପାଦନା କରନ୍ତୁ",
     saveChanges: "ପରିବର୍ତ୍ତନଗୁଡିକୁ ସଂରକ୍ଷଣ କରନ୍ତୁ",
     cancel: "ବାତିଲ କରନ୍ତୁ",
+
+    // Crop Guide Page
+    cropGuideTitle: "ଫସଲ ଗାଇଡ୍",
+    cropGuideDesc: "ବିଭିନ୍ନ ଫସଲ, ସେମାନଙ୍କର ବଢିବା ପରିସ୍ଥିତି, ଏବଂ ସର୍ବୋତ୍ତମ ଅଭ୍ୟାସ ବିଷୟରେ ଜାଣନ୍ତୁ।",
+    rice: "ଧାନ",
+    riceDesc: "ପର୍ଯ୍ୟାପ୍ତ ଜଳ ଏବଂ ଶ୍ରମ ଆବଶ୍ୟକ କରେ। ଟ୍ରପିକାଲ୍ ଜଳବାୟୁରେ ବନ୍ୟା ପ୍ଲାବିତ ଧାନ କ୍ଷେତରେ ସର୍ବୋତ୍ତମ ଭାବରେ ବଢେ।",
+    wheat: "ଗହମ",
+    wheatDesc: "ଏକ ମୁଖ୍ୟ ଶସ୍ୟ ଯାହା ବିଶ୍ୱବ୍ୟାପୀ ଚାଷ କରାଯାଏ। ସମଶୀତୋଷ୍ଣ ଜଳବାୟୁ ଏବଂ ଭଲ ଭାବରେ ଜଳ ନିଷ୍କାସିତ ମାଟି ପସନ୍ଦ କରେ।",
+    tomatoes: "ଟମାଟୋ",
+    tomatoesDesc: "ଲୋକପ୍ରିୟ ଫଳ ପନିପରିବା। ବହୁତ ସୂର୍ଯ୍ୟ କିରଣ ଆବଶ୍ୟକ କରେ ଏବଂ କ୍ଷେତରେ କିମ୍ବା ଗ୍ରୀନହାଉସରେ ଚାଷ କରାଯାଇପାରେ।",
+    potatoes: "ଆଳୁ",
+    potatoesDesc: "ବହୁମୁଖୀ କନ୍ଦା ଫସଲ। ଢିଲା, ବାଲିଆ ମାଟି ସହିତ ଥଣ୍ଡା ଜଳବାୟୁରେ ଭଲ ଭାବରେ ବଢେ।",
   },
 };
 

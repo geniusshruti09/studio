@@ -3,7 +3,7 @@
 
 import Link from 'next/link';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Sprout, ScanLine, LineChart, Droplets, Bug } from 'lucide-react';
+import { Sprout, ScanLine, LineChart, BookOpen, Bug } from 'lucide-react';
 import { useLanguage } from '@/contexts/language-context';
 
 const QuickActions = () => {
@@ -29,10 +29,10 @@ const QuickActions = () => {
       description: t('forecastMarketPrices'),
     },
     {
-      title: t('smartIrrigation'),
-      href: '#',
-      icon: Droplets,
-      description: t('wateringAdvice'),
+      title: t('cropGuide'),
+      href: '/dashboard/crop-guide',
+      icon: BookOpen,
+      description: t('learnAboutCrops'),
     },
   ];
 
