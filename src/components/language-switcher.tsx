@@ -19,6 +19,7 @@ const LanguageSwitcher = () => {
     en: t('english'),
     hi: t('hindi'),
     or: t('odia'),
+    te: t('telugu'),
   };
 
   return (
@@ -38,6 +39,9 @@ const LanguageSwitcher = () => {
         </DropdownMenuItem>
         <DropdownMenuItem onSelect={() => setLanguage("or")}>
           {t('odia')}
+        </DropdownMenuItem>
+        <DropdownMenuItem onSelect={() => setLanguage("te")}>
+          {t('telugu')}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

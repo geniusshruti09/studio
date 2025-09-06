@@ -3,7 +3,7 @@
 
 import React, { createContext, useState, useContext, ReactNode } from 'react';
 
-type Language = 'en' | 'hi' | 'or';
+type Language = 'en' | 'hi' | 'or' | 'te';
 type Translations = {
   [key in Language]: { [key: string]: string };
 };
@@ -39,7 +39,12 @@ const translations: Translations = {
     english: 'English',
     hindi: 'हिंदी (Hindi)',
     odia: 'ଓଡ଼ିଆ (Odia)',
-
+    telugu: 'తెలుగు (Telugu)',
+    chatbotMicOn: 'Listening...',
+    chatbotMicOff: 'Click the mic to speak',
+    chatbotSpeakerOn: 'Sound is ON',
+    chatbotSpeakerOff: 'Sound is OFF',
+    
     // Dashboard
     welcome: "Welcome, {{name}}",
     farmOverview: "Here's your farm's overview for today.",
@@ -195,6 +200,11 @@ const translations: Translations = {
     english: 'English',
     hindi: 'हिंदी (Hindi)',
     odia: 'ଓଡ଼ିଆ (Odia)',
+    telugu: 'తెలుగు (Telugu)',
+    chatbotMicOn: 'सुन रहा है...',
+    chatbotMicOff: 'बोलने के लिए माइक पर क्लिक करें',
+    chatbotSpeakerOn: 'ध्वनि चालू है',
+    chatbotSpeakerOff: 'ध्वनि बंद है',
 
     // Dashboard
     welcome: "नमस्ते, {{name}}",
@@ -351,6 +361,11 @@ const translations: Translations = {
     english: 'English',
     hindi: 'हिंदी (Hindi)',
     odia: 'ଓଡ଼ିଆ (Odia)',
+    telugu: 'తెలుగు (Telugu)',
+    chatbotMicOn: 'ଶୁଣୁଛି...',
+    chatbotMicOff: 'କହିବା ପାଇଁ ମାଇକ୍ କ୍ଲିକ୍ କରନ୍ତୁ',
+    chatbotSpeakerOn: 'ଧ୍ୱନି ଚାଲୁ ଅଛି',
+    chatbotSpeakerOff: 'ଧ୍ୱନି ବନ୍ଦ ଅଛି',
 
     // Dashboard
     welcome: "ସ୍ୱାଗତ, {{name}}",
@@ -483,6 +498,51 @@ const translations: Translations = {
     potatoes: "ଆଳୁ",
     potatoesDesc: "ବହୁମୁଖୀ କନ୍ଦା ଫସଲ। ଢିଲା, ବାଲିଆ ମାଟି ସହିତ ଥଣ୍ଡା ଜଳବାୟୁରେ ଭଲ ଭାବରେ ବଢେ।",
   },
+  te: {
+    login: 'లాగిన్',
+    register: 'నమోదు చేసుకోండి',
+    phoneNumber: 'ఫోన్ నంబర్',
+    enterPhoneNumber: 'మీ ఫోన్ నంబర్‌ను నమోదు చేయండి',
+    sendOtp: 'OTP పంపు',
+    enterOtp: '6-అంకెల OTPని నమోదు చేయండి',
+    verifyOtp: 'OTPని ధృవీకరించి లాగిన్ చేయండి',
+    fullName: 'పూర్తి పేరు',
+    enterFullName: 'మీ పేరు నమోదు చేయండి',
+    location: 'గ్రామం / ప్రదేశం',
+    enterLocation: 'మీ గ్రామం',
+    orContinueWith: 'లేదా దీనితో కొనసాగండి',
+    google: 'Google',
+    otpSentTitle: 'OTP పంపబడింది',
+    otpSentDescription: 'మీ ఫోన్ నంబర్‌కు OTP పంపబడింది.',
+    loginSuccessTitle: 'లాగిన్ విజయవంతమైంది',
+    loginSuccessDescription: 'ఫార్మ్‌గైడ్‌కు తిరిగి స్వాగతం!',
+    registrationSuccessTitle: 'నమోదు విజయవంతమైంది',
+    registrationSuccessDescription: 'మీ ఖాతా సృష్టించబడింది.',
+    googleSignInTitle: 'Googleతో సైన్ ఇన్ అవుతోంది...',
+    english: 'English',
+    hindi: 'हिंदी (Hindi)',
+    odia: 'ଓଡ଼ିଆ (Odia)',
+    telugu: 'తెలుగు (Telugu)',
+    chatbotMicOn: 'వినడం జరుగుతోంది...',
+    chatbotMicOff: 'మాట్లాడటానికి మైక్‌పై క్లిక్ చేయండి',
+    chatbotSpeakerOn: 'సౌండ్ ఆన్‌లో ఉంది',
+    chatbotSpeakerOff: 'సౌండ్ ఆఫ్‌లో ఉంది',
+
+    // Dashboard
+    welcome: "స్వాగతం, {{name}}",
+    farmOverview: "ఈ రోజు మీ వ్యవసాయ క్షేత్రం యొక్క tổng quan ఇక్కడ ఉంది.",
+    
+    // Header
+    notifications: "ప్రకటనలు",
+    myAccount: "నా ఖాతా",
+    profile: "ప్రొఫైల్",
+    logout: "లాగ్ అవుట్",
+
+    // Bottom Nav
+    home: "హోమ్",
+    market: "మార్కెట్",
+    community: "సంఘం",
+  }
 };
 
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
@@ -491,7 +551,7 @@ export const LanguageProvider = ({ children }: { children: ReactNode }) => {
   const [language, setLanguage] = useState<Language>('en');
 
   const t = (key: string, values?: {[key: string]: string | number}): string => {
-    let translation = translations[language][key] || key;
+    let translation = translations[language][key] || translations['en'][key] || key;
     if (values) {
       Object.keys(values).forEach(valueKey => {
         translation = translation.replace(`{{${valueKey}}}`, String(values[valueKey]));
