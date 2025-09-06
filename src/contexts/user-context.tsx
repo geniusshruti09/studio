@@ -2,8 +2,8 @@
 "use client";
 
 import React, { createContext, useState, useContext, useEffect, ReactNode } from 'react';
-import { onAuthStateChanged, type User } from 'firebase/auth';
-import { doc, getDoc, onSnapshot, type Unsubscribe } from 'firebase/firestore';
+import { type User } from 'firebase/auth';
+import { doc, onSnapshot, type Unsubscribe } from 'firebase/firestore';
 import { auth, db } from '@/lib/firebase';
 
 export interface UserProfile {
@@ -29,41 +29,45 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
 
-  // In our test mode, there's no real Firebase Auth user object.
-  // The profile is set directly by the AuthForm after login/registration.
-  // We keep the loading state to prevent UI flicker on initial load.
+  // On initial load, try to get the profile from sessionStorage.
   useEffect(() => {
-    // If a profile exists, we can stop loading.
-    if (profile) {
-      setLoading(false);
-    } else {
-        // If there's no profile after a short delay, assume logged out.
-        const timer = setTimeout(() => {
-            setLoading(false);
-        }, 500);
-        return () => clearTimeout(timer);
-    }
-  }, [profile]);
+    setLoading(true);
+    const storedProfile = sessionStorage.getItem('farmguide-profile');
+    if (storedProfile) {
+        const parsedProfile = JSON.parse(storedProfile);
+        setProfile(parsedProfile);
+        
+        // Optional: If you need real-time updates after initial load,
+        // you can attach a Firestore listener here.
+        if (db) {
+            const unsub = onSnapshot(doc(db, 'users', parsedProfile.uid), (doc) => {
+                if (doc.exists()) {
+                    const freshProfile = doc.data() as UserProfile;
+                    // Update state and storage only if data differs to avoid loops
+                    if (JSON.stringify(freshProfile) !== JSON.stringify(parsedProfile)) {
+                       updateUserProfile(freshProfile);
+                    }
+                } else {
+                    // User was deleted from Firestore, log them out.
+                    updateUserProfile(null);
+                }
+            });
+            // We don't return the unsub function here because we want it to live
+            // as long as the user has a profile. Logout will clear it.
+        }
 
+    }
+    setLoading(false);
+  }, []);
 
   const updateUserProfile = (newProfile: UserProfile | null) => {
     setProfile(newProfile);
-    // In test mode, we store the profile in sessionStorage to persist it across reloads.
     if (newProfile) {
         sessionStorage.setItem('farmguide-profile', JSON.stringify(newProfile));
     } else {
         sessionStorage.removeItem('farmguide-profile');
     }
   };
-
-  // On initial load, try to get the profile from sessionStorage.
-  useEffect(() => {
-    const storedProfile = sessionStorage.getItem('farmguide-profile');
-    if (storedProfile) {
-        setProfile(JSON.parse(storedProfile));
-    }
-    setLoading(false);
-  }, []);
 
   return (
     <UserContext.Provider value={{ user, profile, loading, setProfile: updateUserProfile }}>
@@ -79,5 +83,3 @@ export const useUser = () => {
   }
   return context;
 };
-
-    
