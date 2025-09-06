@@ -4,8 +4,8 @@
 import React, { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { getLeaderboard, getTop3 } from "@/components/leaderboardService";
-import { claimDailyReward } from "@/components/rewardService";
+import { getLeaderboard, getTop3 } from "@/lib/leaderboardService";
+import { claimDailyReward } from "@/lib/rewardService";
 import { useUser } from "@/contexts/user-context";
 
 export default function LeaderboardScreen() {
