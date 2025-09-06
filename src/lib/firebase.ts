@@ -18,38 +18,17 @@ const firebaseConfig = {
 const app: FirebaseApp = !getApps().length ? initializeApp(firebaseConfig) : getApp();
 
 const auth: Auth = getAuth(app);
+const db: Firestore = getFirestore(app);
 const storage: FirebaseStorage = getStorage(app);
 
-// Asynchronous Firestore initialization
-let dbInstance: Firestore | null = null;
-let dbPromise: Promise<Firestore> | null = null;
-
-const initializeDb = async (): Promise<Firestore> => {
-    const db = getFirestore(app);
-    if (typeof window !== 'undefined') {
-        try {
-            await enableIndexedDbPersistence(db);
-            console.log("Firestore offline persistence enabled.");
-        } catch (err: any) {
-            if (err.code == 'failed-precondition') {
-                console.warn("Firestore offline persistence failed: multiple tabs open.");
-            } else if (err.code == 'unimplemented') {
-                console.warn("Firestore offline persistence is not supported in this browser.");
-            }
-        }
+if (typeof window !== 'undefined') {
+  enableIndexedDbPersistence(db).catch((err) => {
+    if (err.code == 'failed-precondition') {
+      console.warn('Firestore offline persistence failed: multiple tabs open.');
+    } else if (err.code == 'unimplemented') {
+      console.warn('Firestore offline persistence is not supported in this browser.');
     }
-    dbInstance = db;
-    return db;
-};
-
-export const getDb = (): Promise<Firestore> => {
-    if (dbInstance) {
-        return Promise.resolve(dbInstance);
-    }
-    if (!dbPromise) {
-        dbPromise = initializeDb();
-    }
-    return dbPromise;
+  });
 }
 
-export { app, auth, storage };
+export { app, auth, db, storage };

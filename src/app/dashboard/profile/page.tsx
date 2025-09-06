@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { signOut } from 'firebase/auth';
 import { doc, updateDoc } from 'firebase/firestore';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
-import { auth, getDb, storage } from '@/lib/firebase';
+import { auth, db, storage } from '@/lib/firebase';
 import { useUser, type UserProfile } from '@/contexts/user-context';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -95,7 +95,6 @@ export default function ProfilePage() {
     }
     setIsSaving(true);
     try {
-        const db = await getDb();
         const userDocRef = doc(db, 'users', user.uid);
         
         let newProfilePictureUrl = profile.profilePictureUrl;
