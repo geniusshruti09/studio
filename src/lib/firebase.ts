@@ -19,26 +19,30 @@ function isFirebaseConfigured(config: FirebaseOptions): boolean {
 
 const isConfigured = isFirebaseConfigured(firebaseConfig);
 
-const app = isConfigured && !getApps().length ? initializeApp(firebaseConfig) : (getApps().length ? getApp() : null);
+const app = isConfigured ? (getApps().length ? getApp() : initializeApp(firebaseConfig)) : null;
 
 let db = null;
 if (app) {
     try {
+        db = getFirestore(app);
+    } catch (e) {
+        console.warn("Firestore already initialized. Re-using instance.");
         db = initializeFirestore(app, {
-            localCache: { kind: 'persistent' }
+             localCache: { kind: 'persistent' }
         });
-        enableIndexedDbPersistence(db).catch((err) => {
-            if (err.code == 'failed-precondition') {
-                console.warn('Multiple tabs open, persistence can only be enabled in one tab at a time.');
-            } else if (err.code == 'unimplemented') {
-                console.warn('The current browser does not support all of the features required to enable persistence.');
-            }
-        });
-    } catch(e) {
-        console.error("Error initializing Firestore:", e);
-        db = null;
     }
 }
+
+if (db) {
+    enableIndexedDbPersistence(db).catch((err) => {
+        if (err.code == 'failed-precondition') {
+            console.warn('Multiple tabs open, persistence can only be enabled in one tab at a time.');
+        } else if (err.code == 'unimplemented') {
+            console.warn('The current browser does not support all of the features required to enable persistence.');
+        }
+    });
+}
+
 
 const auth = app ? getAuth(app) : null;
 const storage = app ? getStorage(app) : null;
