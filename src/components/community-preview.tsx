@@ -51,14 +51,15 @@ const CommunityPreview = () => {
             <div className="space-y-1">
               <p className="font-semibold text-sm">{post.user}</p>
               <p className="text-sm text-muted-foreground">{post.text}</p>
-              <Image
-                src={post.image}
-                alt="Community post"
-                data-ai-hint={post.imageHint}
-                width={400}
-                height={200}
-                className="rounded-lg mt-2 aspect-video object-cover"
-              />
+              <div className="relative w-full aspect-video mt-2 rounded-lg overflow-hidden">
+                <Image
+                  src={post.image}
+                  alt="Community post"
+                  data-ai-hint={post.imageHint}
+                  fill
+                  className="object-cover"
+                />
+              </div>
             </div>
           </div>
         ))}
