@@ -52,6 +52,12 @@ const nextConfig: NextConfig = {
         hostname: 'images.stockcake.com',
         port: '',
         pathname: '/**',
+      },
+      {
+        protocol: 'https',
+        hostname: 'www.allaboutlean.com',
+        port: '',
+        pathname: '/**',
       }
     ],
   },
