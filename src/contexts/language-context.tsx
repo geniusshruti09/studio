@@ -21,8 +21,8 @@ const translations: Translations = {
     phoneNumber: 'Phone Number',
     enterPhoneNumber: 'Enter Your Phone Number',
     sendOtp: 'Send OTP',
-    enterOtp: 'Enter 4-Digit OTP',
-    verifyOtp: 'Verify OTP & Login',
+    enterOtp: 'Enter 6-Digit OTP',
+    verifyOtp: 'Verify & Login',
     fullName: 'Full Name',
     enterFullName: 'Enter Your Name',
     location: 'Village / Location',
@@ -147,6 +147,9 @@ const translations: Translations = {
     // Profile Page
     myProfile: "My Profile",
     manageAccount: "View and manage your account details.",
+    editProfile: "Edit Profile",
+    saveChanges: "Save Changes",
+    cancel: "Cancel",
   },
   hi: {
     login: 'लॉग इन करें',
@@ -154,7 +157,7 @@ const translations: Translations = {
     phoneNumber: 'फ़ोन नंबर',
     enterPhoneNumber: 'अपना फ़ोन नंबर दर्ज करें',
     sendOtp: 'ओटीपी भेजें',
-    enterOtp: '4-अंकीय ओटीपी दर्ज करें',
+    enterOtp: '6-अंकीय ओटीपी दर्ज करें',
     verifyOtp: 'ओटीपी सत्यापित करें और लॉग इन करें',
     fullName: 'पूरा नाम',
     enterFullName: 'अपना नाम दर्ज करें',
@@ -280,6 +283,9 @@ const translations: Translations = {
     // Profile Page
     myProfile: "मेरी प्रोफाइल",
     manageAccount: "अपने खाते का विवरण देखें और प्रबंधित करें।",
+    editProfile: "प्रोफ़ाइल संपादित करें",
+    saveChanges: "परिवर्तनों को सुरक्षित करें",
+    cancel: "रद्द करें",
   },
   or: {
     login: 'ଲଗଇନ୍ କରନ୍ତୁ',
@@ -287,7 +293,7 @@ const translations: Translations = {
     phoneNumber: 'ଫୋନ୍ ନମ୍ବର',
     enterPhoneNumber: 'ଆପଣଙ୍କ ଫୋନ୍ ନମ୍ବର ଦିଅନ୍ତୁ',
     sendOtp: 'OTP ପଠାନ୍ତୁ',
-    enterOtp: '୪-ଅଙ୍କ ବିଶିଷ୍ଟ OTP ଦିଅନ୍ତୁ',
+    enterOtp: '୬-ଅଙ୍କ ବିଶିଷ୍ଟ OTP ଦିଅନ୍ତୁ',
     verifyOtp: 'OTP ଯାଞ୍ଚ କରନ୍ତୁ ଏବଂ ଲଗଇନ୍ କରନ୍ତୁ',
     fullName: 'ପୂରା ନାମ',
     enterFullName: 'ଆପଣଙ୍କ ନାମ ଦିଅନ୍ତୁ',
@@ -413,6 +419,9 @@ const translations: Translations = {
     // Profile Page
     myProfile: "ମୋର ପ୍ରୋଫାଇଲ୍",
     manageAccount: "ଆପଣଙ୍କ ଆକାଉଣ୍ଟ୍ ବିବରଣୀ ଦେଖନ୍ତୁ ଏବଂ ପରିଚାଳନା କରନ୍ତୁ।",
+    editProfile: "ପ୍ରୋଫାଇଲ୍ ସମ୍ପାଦନା କରନ୍ତୁ",
+    saveChanges: "ପରିବର୍ତ୍ତନଗୁଡିକୁ ସଂରକ୍ଷଣ କରନ୍ତୁ",
+    cancel: "ବାତିଲ କରନ୍ତୁ",
   },
 };
 
@@ -439,3 +448,5 @@ export const useLanguage = () => {
   }
   return context;
 };
+
+    

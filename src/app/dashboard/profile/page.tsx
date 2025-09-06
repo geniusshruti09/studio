@@ -12,11 +12,10 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { User, MapPin, Phone, LogOut, Edit, Save, Loader2, Camera } from 'lucide-react';
+import { User, MapPin, Phone, LogOut, Edit, Save, Loader2, Camera, Home as HomeIcon } from 'lucide-react';
 import { useLanguage } from '@/contexts/language-context';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useToast } from '@/hooks/use-toast';
-import Image from 'next/image';
 
 export default function ProfilePage() {
   const router = useRouter();
@@ -42,33 +41,22 @@ export default function ProfilePage() {
       if (profile.profilePictureUrl) {
         setPreview(profile.profilePictureUrl);
       }
-    } else if (user && !profile) {
-      // If we have a user but no profile, try to fetch it once.
-      // This is a fallback in case the context is slow to populate.
-      const fetchProfile = async () => {
-        if (!user || !db) return;
-        const userDocRef = doc(db, 'users', user.uid);
-        const docSnap = await getDoc(userDocRef);
-        if (docSnap.exists()) {
-          setProfile(docSnap.data() as UserProfile);
-        }
-      };
-      fetchProfile();
     }
-  }, [profile, user, setProfile]);
+  }, [profile]);
 
 
   const handleLogout = () => {
+    // In a real app with real auth, you'd call signOut(auth)
     setProfile(null); // Clear profile on logout
     router.push('/');
   };
 
   const handleEditToggle = () => {
     if (isEditing) {
+        // If canceling edit, revert changes
         setFormData({ 
           name: profile?.name, 
           address: profile?.address, 
-          profilePictureUrl: profile?.profilePictureUrl 
         });
         setPreview(profile?.profilePictureUrl || null);
         setProfilePictureFile(null);
@@ -95,7 +83,7 @@ export default function ProfilePage() {
 
   const handleSave = async () => {
     // Because we are in test mode, user is null. We'll use the profile.uid
-    const userId = user?.uid || profile?.uid;
+    const userId = profile?.uid;
     if (!userId || !db || !profile || !storage) {
         toast({ variant: 'destructive', title: "Save Failed", description: "User session not found." });
         return;
@@ -104,23 +92,23 @@ export default function ProfilePage() {
     try {
         const userDocRef = doc(db, 'users', userId);
         
-        let profilePictureUrl = profile.profilePictureUrl;
+        let newProfilePictureUrl = profile.profilePictureUrl;
         if (profilePictureFile) {
           const storageRef = ref(storage, `profile_pictures/${userId}`);
           await uploadBytes(storageRef, profilePictureFile);
-          profilePictureUrl = await getDownloadURL(storageRef);
+          newProfilePictureUrl = await getDownloadURL(storageRef);
         }
 
         const updatedData = {
             name: formData.name,
             address: formData.address,
-            profilePictureUrl: profilePictureUrl,
+            profilePictureUrl: newProfilePictureUrl,
         };
 
         await updateDoc(userDocRef, updatedData);
         
-        const updatedProfile: UserProfile = { ...profile, ...updatedData };
-        setProfile(updatedProfile); // This is the key change to update the state immediately
+        // This is the key change to update the state immediately
+        setProfile({ ...profile, ...updatedData }); 
 
         toast({ title: "Profile Updated", description: "Your details have been saved." });
         setIsEditing(false);
@@ -145,11 +133,11 @@ export default function ProfilePage() {
          </h1>
          <p className="text-muted-foreground">{t('manageAccount')}</p>
          <Card>
-           <CardContent className="pt-6">
-              <p>Could not load profile. Please try logging out and back in.</p>
-              <Button onClick={handleLogout} variant="outline" className="w-full mt-4">
-                <LogOut className="mr-2 h-4 w-4" />
-                {t('logout')}
+           <CardContent className="pt-6 text-center">
+              <p>Could not load profile. You might be logged out.</p>
+              <Button onClick={() => router.push('/')} variant="default" className="w-full mt-4">
+                <HomeIcon className="mr-2 h-4 w-4" />
+                Go to Homepage
               </Button>
            </CardContent>
          </Card>
@@ -157,8 +145,7 @@ export default function ProfilePage() {
      );
   }
 
-
-  const avatarSrc = isEditing ? preview : profile?.profilePictureUrl;
+  const avatarSrc = preview || profile?.profilePictureUrl;
 
   return (
     <div className="max-w-md mx-auto space-y-6">
@@ -175,7 +162,7 @@ export default function ProfilePage() {
             <div className="relative">
                 <Avatar className="h-24 w-24 mb-4">
                     <AvatarImage src={avatarSrc || undefined} alt={profile?.name} />
-                    <AvatarFallback>{profile?.name?.substring(0, 2) || 'FJ'}</AvatarFallback>
+                    <AvatarFallback><User className="h-10 w-10" /></AvatarFallback>
                 </Avatar>
                 {isEditing && (
                     <Button
@@ -199,7 +186,7 @@ export default function ProfilePage() {
             <CardTitle className="text-2xl">{profile?.name || 'Farmer John'}</CardTitle>
           )}
           
-          <CardDescription>{(user?.email || profile?.email) || 'No email provided'}</CardDescription>
+          <CardDescription>{profile?.email || 'No email provided'}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
             <div className="flex items-center gap-4">
@@ -207,26 +194,26 @@ export default function ProfilePage() {
               <span>{profile?.phoneNumber || 'No phone number'}</span>
             </div>
             {isEditing ? (
-                <div className="flex items-center gap-4">
-                    <MapPin className="h-5 w-5 text-muted-foreground" />
+                <div className="flex items-start gap-4">
+                    <MapPin className="h-5 w-5 text-muted-foreground mt-2" />
                     <Input id="address" value={formData.address || ''} onChange={handleInputChange} placeholder="Your address" />
                 </div>
             ) : (
-                <div className="flex items-center gap-4">
+                <div className="flex items-start gap-4">
                     <MapPin className="h-5 w-5 text-muted-foreground" />
                     <span>{profile?.address || 'No address provided'}</span>
                 </div>
             )}
         </CardContent>
-        <CardFooter className="flex-col gap-4">
+        <CardFooter className="flex-col gap-2">
             <div className="w-full flex gap-2">
                 <Button onClick={handleEditToggle} variant={isEditing ? "secondary" : "default"} className="w-full">
-                    {isEditing ? 'Cancel' : <><Edit className="mr-2 h-4 w-4" /> Edit Profile</>}
+                    {isEditing ? t('cancel') : <><Edit className="mr-2 h-4 w-4" />{t('editProfile')}</>}
                 </Button>
                 {isEditing && (
                     <Button onClick={handleSave} className="w-full" disabled={isSaving}>
                         {isSaving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
-                        Save Changes
+                        {t('saveChanges')}
                     </Button>
                 )}
             </div>
@@ -242,37 +229,41 @@ export default function ProfilePage() {
 }
 
 
-const ProfileSkeleton = () => (
-    <div className="max-w-md mx-auto space-y-6">
-        <div>
-            <Skeleton className="h-8 w-48 mb-2" />
-            <Skeleton className="h-4 w-64" />
+const ProfileSkeleton = () => {
+    const { t } = useLanguage();
+    return (
+        <div className="max-w-md mx-auto space-y-6">
+            <div>
+                <h1 className="text-2xl md:text-3xl font-bold font-headline text-foreground">
+                {t('myProfile')}
+                </h1>
+                <p className="text-muted-foreground">
+                {t('manageAccount')}
+                </p>
+            </div>
+            <Card>
+                <CardHeader className="items-center text-center">
+                    <Skeleton className="h-24 w-24 rounded-full mb-4" />
+                    <Skeleton className="h-8 w-40" />
+                    <Skeleton className="h-4 w-32 mt-2" />
+                </CardHeader>
+                <CardContent className="space-y-4">
+                    <div className="flex items-center gap-4">
+                        <Skeleton className="h-5 w-5 rounded" />
+                        <Skeleton className="h-5 w-48" />
+                    </div>
+                    <div className="flex items-center gap-4">
+                        <Skeleton className="h-5 w-5 rounded" />
+                        <Skeleton className="h-5 w-48" />
+                    </div>
+                </CardContent>
+                 <CardFooter className="flex-col gap-2">
+                    <Skeleton className="h-10 w-full" />
+                    <Skeleton className="h-10 w-full mt-2" />
+                </CardFooter>
+            </Card>
         </div>
-        <Card>
-            <CardHeader className="items-center text-center">
-                <Skeleton className="h-24 w-24 rounded-full mb-4" />
-                <Skeleton className="h-8 w-40" />
-                <Skeleton className="h-4 w-32 mt-2" />
-            </CardHeader>
-            <CardContent className="space-y-4">
-                <div className="flex items-center gap-4">
-                    <Skeleton className="h-5 w-5 rounded" />
-                    <Skeleton className="h-5 w-48" />
-                </div>
-                <div className="flex items-center gap-4">
-                    <Skeleton className="h-5 w-5 rounded" />
-                    <Skeleton className="h-5 w-48" />
-                </div>
-                 <div className="flex items-center gap-4">
-                    <Skeleton className="h-5 w-5 rounded" />
-                    <Skeleton className="h-5 w-48" />
-                </div>
-            </CardContent>
-             <CardFooter>
-                <Skeleton className="h-10 w-full" />
-            </CardFooter>
-        </Card>
-    </div>
-)
+    )
+}
 
     

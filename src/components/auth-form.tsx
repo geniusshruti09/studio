@@ -7,7 +7,6 @@ import {
   RecaptchaVerifier,
   signInWithPhoneNumber,
   type ConfirmationResult,
-  type User,
 } from 'firebase/auth';
 import {doc, setDoc, getDoc} from 'firebase/firestore';
 import {ref, uploadBytes, getDownloadURL} from 'firebase/storage';
@@ -21,7 +20,6 @@ import {useToast} from '@/hooks/use-toast';
 import {useLanguage} from '@/contexts/language-context';
 import {Loader2, AlertTriangle, Camera, TestTube, User as UserIcon} from 'lucide-react';
 import {Alert, AlertDescription, AlertTitle} from '@/components/ui/alert';
-import Image from 'next/image';
 import { useUser } from '@/contexts/user-context';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 
@@ -82,12 +80,16 @@ const AuthForm = () => {
     if (!isConfigured || !auth) return;
     if (window.recaptchaVerifier) return;
     
-    const verifier = new RecaptchaVerifier(auth, 'recaptcha-container', {
-      size: 'invisible',
-      callback: (response: any) => {},
-    });
-    // @ts-ignore
-    window.recaptchaVerifier = verifier;
+    try {
+      const verifier = new RecaptchaVerifier(auth, 'recaptcha-container', {
+        size: 'invisible',
+        callback: (response: any) => {},
+      });
+      // @ts-ignore
+      window.recaptchaVerifier = verifier;
+    } catch(e) {
+      console.error("Error creating reCAPTCHA verifier", e);
+    }
   
   }, []);
 
@@ -126,26 +128,32 @@ const AuthForm = () => {
 
     // --- TEST MODE ---
     setLoading(true);
-    const dummyUser = { uid: `test_${phoneNumber}`, phoneNumber: phoneNumber, email: `${phoneNumber}@test.com` } as User & { phoneNumber: string };
+    const dummyUserUid = `test_${phoneNumber}`;
     
-    const userDocRef = doc(db, 'users', dummyUser.uid);
-    const docSnap = await getDoc(userDocRef);
+    try {
+        const userDocRef = doc(db, 'users', dummyUserUid);
+        const docSnap = await getDoc(userDocRef);
 
-    if (!docSnap.exists()) {
-       toast({
-        variant: 'destructive',
-        title: 'User not registered',
-        description: 'Please register first.',
-      });
-      setLoading(false);
-      return;
+        if (!docSnap.exists()) {
+           toast({
+            variant: 'destructive',
+            title: 'User not registered',
+            description: 'Please register first.',
+          });
+          setLoading(false);
+          return;
+        }
+
+        const userProfile = docSnap.data();
+        setProfile(userProfile as any); // Set profile in context
+        toast({ title: "Test Mode: Login Successful" });
+        router.push('/dashboard');
+    } catch (error) {
+        console.error("Error logging in:", error);
+        toast({ variant: 'destructive', title: "Login Failed", description: "Could not fetch your profile." });
+    } finally {
+        setLoading(false);
     }
-
-    const userProfile = docSnap.data();
-    setProfile(userProfile as any); // Set profile in context
-    toast({ title: "Test Mode: Login Successful" });
-    router.push('/dashboard');
-    setLoading(false);
     // --- END TEST MODE ---
   };
 
@@ -168,12 +176,12 @@ const AuthForm = () => {
 
     // --- TEST MODE ---
     setLoading(true);
-    const dummyUser = { uid: `test_${phoneNumber}`, phoneNumber: phoneNumber, email: `${phoneNumber}@test.com` } as User & { phoneNumber: string };
+    const dummyUserUid = `test_${phoneNumber}`;
     
     let profilePictureUrl = '';
     if (profilePictureFile) {
         try {
-            const storageRef = ref(storage, `profile_pictures/${dummyUser.uid}`);
+            const storageRef = ref(storage, `profile_pictures/${dummyUserUid}`);
             await uploadBytes(storageRef, profilePictureFile);
             profilePictureUrl = await getDownloadURL(storageRef);
         } catch (error) {
@@ -185,16 +193,16 @@ const AuthForm = () => {
     }
     
     const newUserProfile = {
-        uid: dummyUser.uid,
+        uid: dummyUserUid,
         name: name,
-        phoneNumber: dummyUser.phoneNumber,
+        phoneNumber: phoneNumber,
         address: address,
         profilePictureUrl: profilePictureUrl,
-        email: dummyUser.email,
+        email: `${phoneNumber}@test.com`,
     };
     
     try {
-        await setDoc(doc(db, 'users', dummyUser.uid), newUserProfile);
+        await setDoc(doc(db, 'users', dummyUserUid), newUserProfile);
         setProfile(newUserProfile); // Set profile in context
         toast({ title: "Registration Successful", description: "Your account has been created." });
         router.push('/dashboard');
@@ -245,45 +253,8 @@ const AuthForm = () => {
   );
 
   const renderRegisterTab = () => {
-    if (!isVerified) {
-      return (
-        <CardContent className="space-y-4">
-          <div className="space-y-2">
-            <Label htmlFor="register-phone">{t('phoneNumber')}</Label>
-            <Input
-              id="register-phone"
-              type="tel"
-              placeholder={t('enterPhoneNumber')}
-              value={phoneNumber}
-              onChange={e => setPhoneNumber(e.target.value)}
-              disabled={isOtpSent}
-            />
-          </div>
-          <Button onClick={handleSendOtp} disabled={loading || isOtpSent} className="w-full">
-            {loading ? <Loader2 className="animate-spin" /> : t('sendOtp')}
-          </Button>
-          {isOtpSent && (
-            <div className="space-y-2">
-              <Label htmlFor="register-otp">{t('enterOtp')}</Label>
-              <Input
-                id="register-otp"
-                type="text"
-                maxLength={6}
-                placeholder="______"
-                className="text-center tracking-[1em]"
-                value={otp}
-                onChange={e => setOtp(e.target.value)}
-              />
-              <Button onClick={handleVerifyRegisterOtp} disabled={loading} className="w-full">
-                {loading ? <Loader2 className="animate-spin" /> : 'Verify Phone'}
-              </Button>
-            </div>
-          )}
-        </CardContent>
-      )
-    }
-
-    return (
+     // Simplified flow: go straight to registration form
+     return (
       <CardContent>
         <form onSubmit={handleRegister} className="space-y-4">
           <div className="flex flex-col items-center space-y-4">
@@ -304,6 +275,17 @@ const AuthForm = () => {
               <Input id="profile-picture" type="file" accept="image/*" className="hidden" onChange={handleFileChange} ref={fileInputRef} />
             </div>
           </div>
+           <div className="space-y-2">
+            <Label htmlFor="register-phone">{t('phoneNumber')}</Label>
+            <Input
+              id="register-phone"
+              type="tel"
+              placeholder={t('enterPhoneNumber')}
+              value={phoneNumber}
+              onChange={e => setPhoneNumber(e.target.value)}
+              required
+            />
+          </div>
           <div className="space-y-2">
             <Label htmlFor="name">{t('fullName')}</Label>
             <Input id="name" value={name} onChange={(e) => setName(e.target.value)} placeholder={t('enterFullName')} required />
@@ -313,7 +295,7 @@ const AuthForm = () => {
             <Input id="address" value={address} onChange={(e) => setAddress(e.target.value)} placeholder={t('enterLocation')} required />
           </div>
           <Button type="submit" disabled={loading} className="w-full">
-            {loading ? <Loader2 className="animate-spin" /> : 'Complete Registration'}
+            {loading ? <Loader2 className="animate-spin" /> : 'Register Now'}
           </Button>
         </form>
       </CardContent>
@@ -326,7 +308,7 @@ const AuthForm = () => {
           <TestTube className="h-4 w-4" />
           <AlertTitle>Test Mode Active</AlertTitle>
           <AlertDescription>
-            Phone authentication is currently disabled. Enter any 6 digits as OTP to proceed.
+            Phone authentication is currently simulated. Enter any phone number to login or register.
           </AlertDescription>
       </Alert>
 

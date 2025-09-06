@@ -19,10 +19,11 @@ import { useUser } from '@/contexts/user-context';
 const UserAvatar = () => {
   const router = useRouter();
   const { t } = useLanguage();
-  const { profile } = useUser();
+  const { profile, setProfile } = useUser();
 
   const handleLogout = () => {
-    // In a real app, you'd clear session/token here
+    // In our test mode, we just clear the profile from context and storage
+    setProfile(null);
     router.push('/');
   };
 
@@ -31,11 +32,11 @@ const UserAvatar = () => {
       <DropdownMenuTrigger>
         <Avatar className="h-9 w-9">
           <AvatarImage src={profile?.profilePictureUrl} alt={profile?.name} />
-          <AvatarFallback>{profile?.name?.substring(0, 2) || 'FJ'}</AvatarFallback>
+          <AvatarFallback>{profile?.name?.substring(0, 2).toUpperCase() || 'FJ'}</AvatarFallback>
         </Avatar>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
-        <DropdownMenuLabel>{t('myAccount')}</DropdownMenuLabel>
+        <DropdownMenuLabel>{profile?.name || t('myAccount')}</DropdownMenuLabel>
         <DropdownMenuSeparator />
         <Link href="/dashboard/profile" passHref>
           <DropdownMenuItem>
@@ -53,3 +54,5 @@ const UserAvatar = () => {
 };
 
 export default UserAvatar;
+
+    

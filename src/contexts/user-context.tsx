@@ -16,7 +16,7 @@ export interface UserProfile {
 }
 
 interface UserContextType {
-  user: User | null;
+  user: User | null; // This will be null in our test mode
   profile: UserProfile | null;
   loading: boolean;
   setProfile: (profile: UserProfile | null) => void;
@@ -29,27 +29,41 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
 
-  // This effect handles auth state changes from Firebase
+  // In our test mode, there's no real Firebase Auth user object.
+  // The profile is set directly by the AuthForm after login/registration.
+  // We keep the loading state to prevent UI flicker on initial load.
   useEffect(() => {
-    const unsubscribeFromAuth = onAuthStateChanged(auth, (currentUser) => {
-      setLoading(true);
-      setUser(currentUser);
-      if (!currentUser) {
-        // If user logs out, clear profile and finish loading
-        setProfile(null);
-        setLoading(false);
-      }
-      // If there is a user, we will rely on login/register flow to set the profile.
-      // We still set loading to false to unblock the UI.
+    // If a profile exists, we can stop loading.
+    if (profile) {
       setLoading(false);
-    });
+    } else {
+        // If there's no profile after a short delay, assume logged out.
+        const timer = setTimeout(() => {
+            setLoading(false);
+        }, 500);
+        return () => clearTimeout(timer);
+    }
+  }, [profile]);
 
-    return () => unsubscribeFromAuth();
-  }, []);
 
   const updateUserProfile = (newProfile: UserProfile | null) => {
     setProfile(newProfile);
+    // In test mode, we store the profile in sessionStorage to persist it across reloads.
+    if (newProfile) {
+        sessionStorage.setItem('farmguide-profile', JSON.stringify(newProfile));
+    } else {
+        sessionStorage.removeItem('farmguide-profile');
+    }
   };
+
+  // On initial load, try to get the profile from sessionStorage.
+  useEffect(() => {
+    const storedProfile = sessionStorage.getItem('farmguide-profile');
+    if (storedProfile) {
+        setProfile(JSON.parse(storedProfile));
+    }
+    setLoading(false);
+  }, []);
 
   return (
     <UserContext.Provider value={{ user, profile, loading, setProfile: updateUserProfile }}>
