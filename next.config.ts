@@ -46,6 +46,12 @@ const nextConfig: NextConfig = {
         hostname: 'www.foodformzansi.co.za',
         port: '',
         pathname: '/**',
+      },
+      {
+        protocol: 'https',
+        hostname: 'images.stockcake.com',
+        port: '',
+        pathname: '/**',
       }
     ],
   },
