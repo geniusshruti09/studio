@@ -3,7 +3,7 @@
 
 import React, { createContext, useState, useContext, useEffect, ReactNode } from 'react';
 import { onAuthStateChanged, type User } from 'firebase/auth';
-import { doc, getDoc } from 'firebase/firestore';
+import { doc, getDoc, type Firestore } from 'firebase/firestore';
 import { auth, db } from '@/lib/firebase';
 
 export interface UserProfile {
@@ -31,15 +31,27 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
+      setLoading(true);
       setUser(currentUser);
       if (currentUser && db) {
-        const userDocRef = doc(db, 'users', currentUser.uid);
-        const userDoc = await getDoc(userDocRef);
-        if (userDoc.exists()) {
-          setProfile(userDoc.data() as UserProfile);
-        } else {
-          // Handle case where user exists in Auth but not Firestore
-          setProfile(null);
+        // @ts-ignore
+        if (db._isTerminated) {
+            console.error("Firestore instance is terminated. Cannot fetch profile.");
+            setProfile(null);
+            setLoading(false);
+            return;
+        }
+        try {
+            const userDocRef = doc(db, 'users', currentUser.uid);
+            const userDoc = await getDoc(userDocRef);
+            if (userDoc.exists()) {
+              setProfile(userDoc.data() as UserProfile);
+            } else {
+              setProfile(null);
+            }
+        } catch (error) {
+            console.error("Error fetching user profile:", error);
+            setProfile(null);
         }
       } else {
         setProfile(null);
