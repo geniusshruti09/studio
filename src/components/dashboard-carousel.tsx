@@ -15,12 +15,12 @@ import {
 
 const carouselItems = [
     {
-    image: "https://picsum.photos/id/219/1200/400",
+    image: "https://picsum.photos/id/1015/1200/400",
     imageHint: "rice paddy",
     tip: "AI-driven suggestions for better yield",
     },
     {
-    image: "https://picsum.photos/id/327/1200/400",
+    image: "https://picsum.photos/id/434/1200/400",
     imageHint: "farmers smartphone",
     tip: "Connect with fellow farmers in your area",
     },
