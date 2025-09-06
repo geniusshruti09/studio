@@ -25,11 +25,11 @@ const initialListings = [
   },
   {
     id: '2',
-    name: 'Heavy Duty Garden Hoe',
-    price: 800,
-    category: 'tools',
-    image: 'https://images.unsplash.com/photo-1523348837708-15d4a09cfac2?q=80&w=1770&auto=format&fit=crop',
-    imageHint: 'gardening tools',
+    name: 'Power Tiller',
+    price: 45000,
+    category: 'toolsAndMachinery',
+    image: 'https://plus.unsplash.com/premium_photo-1678313543333-f54e6cb23961?q=80&w=2070&auto=format&fit=crop',
+    imageHint: 'power tiller',
     seller: 'Ramesh K.',
     sellerAvatar: 'https://i.pravatar.cc/150?u=ramesh',
   },
@@ -37,7 +37,7 @@ const initialListings = [
     id: '3',
     name: 'NPK Fertilizer (5kg)',
     price: 550,
-    category: 'fertilizers',
+    category: 'fertilisers',
     image: 'https://images.unsplash.com/photo-1605152276807-4e64f434a99d?q=80&w=1770&auto=format&fit=crop',
     imageHint: 'fertilizer bag',
     seller: 'Deepak P.',
@@ -52,6 +52,46 @@ const initialListings = [
     imageHint: 'rice grains',
     seller: 'Priya S.',
     sellerAvatar: 'https://i.pravatar.cc/150?u=priya',
+  },
+  {
+    id: '5',
+    name: 'Neem Oil Pesticide (1L)',
+    price: 400,
+    category: 'pesticides',
+    image: 'https://images.unsplash.com/photo-1625246333195-78d9c38AD449?q=80&w=2070&auto=format&fit=crop',
+    imageHint: 'pesticide spray',
+    seller: 'Vikram B.',
+    sellerAvatar: 'https://i.pravatar.cc/150?u=vikram',
+  },
+  {
+    id: '6',
+    name: 'Vermicompost (10kg)',
+    price: 750,
+    category: 'organicCropNutrition',
+    image: 'https://images.unsplash.com/photo-1591866339401-247585be1559?q=80&w=1974&auto=format&fit=crop',
+    imageHint: 'compost soil',
+    seller: 'Anjali G.',
+    sellerAvatar: 'https://i.pravatar.cc/150?u=anjali',
+  },
+  {
+    id: '7',
+    name: 'Manual Sprayer Pump',
+    price: 1200,
+    category: 'toolsAndMachinery',
+    image: 'https://images.unsplash.com/photo-1627923438424-358c3510d540?q=80&w=1974&auto=format&fit=crop',
+    imageHint: 'sprayer pump',
+    seller: 'Ramesh K.',
+    sellerAvatar: 'https://i.pravatar.cc/150?u=ramesh',
+  },
+  {
+    id: '8',
+    name: 'Panchagavya Organic Growth Promoter',
+    price: 250,
+    category: 'organicCropNutrition',
+    image: 'https://images.unsplash.com/photo-1615995913256-0616110f2f47?q=80&w=1964&auto=format&fit=crop',
+    imageHint: 'organic liquid',
+    seller: 'Sunita M.',
+    sellerAvatar: 'https://i.pravatar.cc/150?u=sunita',
   },
 ];
 
@@ -113,14 +153,16 @@ export default function MarketplaceClient() {
             </div>
             <div className="flex gap-4">
                 <Select value={category} onValueChange={setCategory}>
-                    <SelectTrigger className="w-full sm:w-[180px]">
+                    <SelectTrigger className="w-full sm:w-[220px]">
                         <SelectValue placeholder={t('allCategories')} />
                     </SelectTrigger>
                     <SelectContent>
                         <SelectItem value="all">{t('allCategories')}</SelectItem>
+                        <SelectItem value="pesticides">{t('pesticides')}</SelectItem>
+                        <SelectItem value="fertilisers">{t('fertilisers')}</SelectItem>
                         <SelectItem value="seeds">{t('seeds')}</SelectItem>
-                        <SelectItem value="fertilizers">{t('fertilizers')}</SelectItem>
-                        <SelectItem value="tools">{t('tools')}</SelectItem>
+                        <SelectItem value="organicCropNutrition">{t('organicCropNutrition')}</SelectItem>
+                        <SelectItem value="toolsAndMachinery">{t('toolsAndMachinery')}</SelectItem>
                     </SelectContent>
                 </Select>
                  <Button className="w-full sm:w-auto">
