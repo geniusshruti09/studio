@@ -15,7 +15,7 @@ import {
 
 const carouselItems = [
     {
-    image: "https://picsum.photos/seed/ricefield/1200/400",
+    image: "https://www.fertiglobal.com/wp-content/uploads/2020/07/Paddy-Rice.jpg",
     imageHint: "rice paddy",
     tip: "AI-driven suggestions for better yield",
     },
