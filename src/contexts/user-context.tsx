@@ -48,27 +48,17 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
           const userDocRef = doc(db, 'users', authUser.uid);
           
           // Set up a new real-time listener
-          unsubscribe = onSnapshot(userDocRef, async (docSnap) => {
+          unsubscribe = onSnapshot(userDocRef, (docSnap) => {
             if (docSnap.exists()) {
-              updateUserProfile(docSnap.data() as UserProfile);
-            } else {
-              // User is authenticated, but no profile exists. Create one.
-              const newProfile: UserProfile = {
-                uid: authUser.uid,
-                name: authUser.displayName || 'New Farmer',
-                email: authUser.email || '',
-                phoneNumber: authUser.phoneNumber || '',
-                address: '',
-                profilePictureUrl: authUser.photoURL || '',
-              };
-              await setDoc(userDocRef, newProfile);
-              updateUserProfile(newProfile);
+              setProfile(docSnap.data() as UserProfile);
             }
+            // If the doc doesn't exist, we assume it's being created by the registration
+            // form's `createProfileIfNotExists` function, which will call setProfile itself.
           });
         }
       } else {
         setUser(null);
-        updateUserProfile(null);
+        setProfile(null);
         unsubscribe = null;
       }
       setLoading(false);
@@ -82,13 +72,9 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
       }
     };
   }, []);
-  
-  const updateUserProfile = (newProfile: UserProfile | null) => {
-    setProfile(newProfile);
-  };
 
   return (
-    <UserContext.Provider value={{ user, profile, loading, setProfile: updateUserProfile }}>
+    <UserContext.Provider value={{ user, profile, loading, setProfile }}>
       {children}
     </UserContext.Provider>
   );
@@ -101,5 +87,3 @@ export const useUser = () => {
   }
   return context;
 };
-
-    

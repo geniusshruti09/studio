@@ -63,7 +63,7 @@ const AuthForm = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
 
-  const createProfileIfNotExists = async (user: User) => {
+  const createProfileIfNotExists = async (user: User, nameFromForm?: string) => {
     if (!db) return;
     const userDocRef = doc(db, 'users', user.uid);
     const docSnap = await getDoc(userDocRef);
@@ -72,7 +72,7 @@ const AuthForm = () => {
       // Create a new profile document
       const newProfile = {
         uid: user.uid,
-        name: user.displayName || name || 'New Farmer',
+        name: nameFromForm || user.displayName || 'New Farmer',
         email: user.email || '',
         phoneNumber: user.phoneNumber || '',
         address: '',
@@ -108,7 +108,7 @@ const AuthForm = () => {
     setLoading(true);
     try {
       await signInWithEmailAndPassword(auth, email, password);
-      // The onAuthStateChanged listener in UserProvider will handle the redirect
+      // The onAuthStateChanged listener in UserProvider will handle the redirect & profile fetching
       toast({title: 'Login Successful'});
       router.push('/dashboard');
     } catch (error: any) {
@@ -124,7 +124,7 @@ const AuthForm = () => {
     setLoading(true);
     try {
       const userCredential = await createUserWithEmailAndPassword(auth, email, password);
-      await createProfileIfNotExists(userCredential.user);
+      await createProfileIfNotExists(userCredential.user, name);
       toast({ title: "Registration Successful" });
       router.push('/dashboard');
     } catch (error: any) {
@@ -169,7 +169,7 @@ const AuthForm = () => {
             <Input id="register-password" type="password" placeholder="Create a password" value={password} onChange={(e) => setPassword(e.target.value)} required />
           </div>
         <Button type="submit" disabled={loading} className="w-full">
-          {loading ? <Loader2 className="animate-spin" /> : 'Register Now'}
+          {loading ? <Loader2 className="animate-spin" /> : t('register')}
         </Button>
       </CardContent>
     </form>
@@ -205,5 +205,3 @@ const AuthForm = () => {
 };
 
 export default AuthForm;
-
-    
