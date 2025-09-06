@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { getAuth, RecaptchaVerifier, signInWithPhoneNumber, createUserWithEmailAndPassword, type ConfirmationResult, type UserCredential } from 'firebase/auth';
 import { doc, setDoc } from 'firebase/firestore';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
-import { app, isConfigured, db, storage } from '@/lib/firebase';
+import { app, isConfigured, db, storage, auth } from '@/lib/firebase';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardFooter } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -43,8 +43,7 @@ const AuthForm = () => {
 
 
   useEffect(() => {
-    if (typeof window !== 'undefined' && isConfigured && app && !window.recaptchaVerifier) {
-      const auth = getAuth(app);
+    if (typeof window !== 'undefined' && isConfigured && auth && !window.recaptchaVerifier) {
       const recaptchaContainer = document.getElementById('recaptcha-container');
       if (recaptchaContainer) {
         try {
@@ -53,7 +52,7 @@ const AuthForm = () => {
             'callback': (response: any) => { /* reCAPTCHA solved */ },
             'expired-callback': () => { /* Response expired */ }
           });
-          window.recaptchaVerifier.render();
+          window.recaptchaVerifier.render().catch(console.error);
         } catch (e) {
           console.error("Recaptcha Verifier error", e);
         }
