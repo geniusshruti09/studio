@@ -3,7 +3,7 @@
 
 import Link from 'next/link';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Sprout, ScanLine, LineChart, BookOpen, Bug } from 'lucide-react';
+import { Sprout, ScanLine, LineChart, BookOpen, Store } from 'lucide-react';
 import { useLanguage } from '@/contexts/language-context';
 
 const QuickActions = () => {
@@ -34,6 +34,12 @@ const QuickActions = () => {
       icon: BookOpen,
       description: t('learnAboutCrops'),
     },
+    {
+      title: t('marketplace'),
+      href: '/dashboard/marketplace',
+      icon: Store,
+      description: t('buySellGoods'),
+    },
   ];
 
   return (
@@ -42,7 +48,7 @@ const QuickActions = () => {
         <CardTitle>{t('quickActions')}</CardTitle>
       </CardHeader>
       <CardContent>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
           {actions.map(({ title, href, icon: Icon, description }) => (
             <Link key={title} href={href} passHref>
               <div className="flex flex-col items-center justify-center p-4 border rounded-lg h-full text-center hover:bg-muted/50 transition-colors">

@@ -72,6 +72,8 @@ const translations: Translations = {
     aiWateringAdvice: "AI-powered advice based on today's weather.",
     cropGuide: "Crop Guide",
     learnAboutCrops: "Learn about various crops",
+    marketplace: "Marketplace",
+    buySellGoods: "Buy/sell goods",
 
     // Soil Health Passport
     soilHealthPassport: "Soil Health Passport",
@@ -175,6 +177,16 @@ const translations: Translations = {
     tomatoesDesc: "Popular fruit vegetable. Needs plenty of sun and can be grown in fields or greenhouses.",
     potatoes: "Potatoes",
     potatoesDesc: "Versatile tuber crop. Grows well in cool climates with loose, sandy soil.",
+
+    // Marketplace
+    marketplaceTitle: "Farmer's Marketplace",
+    marketplaceDesc: "Buy and sell agricultural products within your community.",
+    addListing: "Add Listing",
+    allCategories: "All Categories",
+    seeds: "Seeds",
+    fertilizers: "Fertilizers",
+    tools: "Tools",
+    searchPlaceholder: "Search marketplace...",
   },
   hi: {
     login: 'लॉग इन करें',
@@ -233,6 +245,8 @@ const translations: Translations = {
     aiWateringAdvice: "आज के मौसम पर आधारित एआई-संचालित सलाह।",
     cropGuide: "फसल गाइड",
     learnAboutCrops: "विभिन्न फसलों के बारे में जानें",
+    marketplace: "बाज़ार",
+    buySellGoods: "सामान खरीदें/बेचें",
 
     // Soil Health Passport
     soilHealthPassport: "मृदा स्वास्थ्य पासपोर्ट",
@@ -336,6 +350,16 @@ const translations: Translations = {
     tomatoesDesc: "लोकप्रिय फल सब्जी। बहुत धूप की जरूरत है और इसे खेतों या ग्रीनहाउस में उगाया जा सकता है।",
     potatoes: "आलू",
     potatoesDesc: "बहुमुखी कंद फसल। ढीली, रेतीली मिट्टी के साथ ठंडी जलवायु में अच्छी तरह से बढ़ता है।",
+
+    // Marketplace
+    marketplaceTitle: "किसान बाज़ार",
+    marketplaceDesc: "अपने समुदाय के भीतर कृषि उत्पादों को खरीदें और बेचें।",
+    addListing: "सूची जोड़ें",
+    allCategories: "सभी श्रेणियाँ",
+    seeds: "बीज",
+    fertilizers: "उर्वरक",
+    tools: "उपकरण",
+    searchPlaceholder: "बाज़ार खोजें...",
   },
   or: {
     login: 'ଲଗଇନ୍ କରନ୍ତୁ',
@@ -394,6 +418,8 @@ const translations: Translations = {
     aiWateringAdvice: "ଆଜିର ପାଣିପାଗ ଉପରେ ଆଧାରିତ AI-ଚାଳିତ ପରାମର୍ଶ।",
     cropGuide: "ଫସଲ ଗାଇଡ୍",
     learnAboutCrops: "ବିଭିନ୍ନ ଫସଲ ବିଷୟରେ ଜାଣନ୍ତୁ",
+    marketplace: "ବଜାର",
+    buySellGoods: "ଜିନିଷ କିଣ/ବିକ୍ରି କର",
 
     // Soil Health Passport
     soilHealthPassport: "ମୃତ୍ତିକା ସ୍ୱାସ୍ଥ୍ୟ ପାସପୋର୍ଟ",
@@ -497,6 +523,16 @@ const translations: Translations = {
     tomatoesDesc: "ଲୋକପ୍ରିୟ ଫଳ ପନିପରିବା। ବହୁତ ସୂର୍ଯ୍ୟ କିରଣ ଆବଶ୍ୟକ କରେ ଏବଂ କ୍ଷେତରେ କିମ୍ବା ଗ୍ରୀନହାଉସରେ ଚାଷ କରାଯାଇପାରେ।",
     potatoes: "ଆଳୁ",
     potatoesDesc: "ବହୁମୁଖୀ କନ୍ଦା ଫସଲ। ଢିଲା, ବାଲିଆ ମାଟି ସହିତ ଥଣ୍ଡା ଜଳବାୟୁରେ ଭଲ ଭାବରେ ବଢେ।",
+
+    // Marketplace
+    marketplaceTitle: "କୃଷକ ବଜାର",
+    marketplaceDesc: "ଆପଣଙ୍କ ସମ୍ପ୍ରଦାୟ ମଧ୍ୟରେ କୃଷି ଉତ୍ପାଦ କିଣନ୍ତୁ ଏବଂ ବିକ୍ରୟ କରନ୍ତୁ।",
+    addListing: "ତାଲିକା ଯୋଡନ୍ତୁ",
+    allCategories: "ସମସ୍ତ ଶ୍ରେଣୀ",
+    seeds: "ବିହନ",
+    fertilizers: "ସାର",
+    tools: "ଉପକରଣ",
+    searchPlaceholder: "ବଜାର ଖୋଜନ୍ତୁ...",
   },
   te: {
     login: 'లాగిన్',
@@ -542,6 +578,20 @@ const translations: Translations = {
     home: "హోమ్",
     market: "మార్కెట్",
     community: "సంఘం",
+
+    // Quick Actions
+    marketplace: "మార్కెట్ స్థలం",
+    buySellGoods: "వస్తువులు కొనండి/అమ్మండి",
+
+    // Marketplace
+    marketplaceTitle: "రైతు బజార్",
+    marketplaceDesc: "మీ సంఘంలో వ్యవసాయ ఉత్పత్తులను కొనండి మరియు అమ్మండి.",
+    addListing: "లిస్టింగ్ జోడించండి",
+    allCategories: "అన్ని వర్గాలు",
+    seeds: "విత్తనాలు",
+    fertilizers: "ఎరువులు",
+    tools: "సాధనాలు",
+    searchPlaceholder: "మార్కెట్ స్థలంలో శోధించండి...",
   }
 };
 

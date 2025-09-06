@@ -58,6 +58,12 @@ const nextConfig: NextConfig = {
         hostname: 'www.allaboutlean.com',
         port: '',
         pathname: '/**',
+      },
+      {
+        protocol: 'https',
+        hostname: 'plus.unsplash.com',
+        port: '',
+        pathname: '/**',
       }
     ],
   },
