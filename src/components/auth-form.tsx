@@ -3,9 +3,10 @@
 
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { getAuth, RecaptchaVerifier, signInWithPhoneNumber, type ConfirmationResult, type UserCredential } from 'firebase/auth';
+import { getAuth, RecaptchaVerifier, signInWithPhoneNumber, createUserWithEmailAndPassword, type ConfirmationResult, type UserCredential } from 'firebase/auth';
 import { doc, setDoc } from 'firebase/firestore';
-import { app, isConfigured, db } from '@/lib/firebase';
+import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
+import { app, isConfigured, db, storage } from '@/lib/firebase';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardFooter } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -13,8 +14,9 @@ import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useToast } from "@/hooks/use-toast";
 import { useLanguage } from '@/contexts/language-context';
-import { Loader2, AlertTriangle } from 'lucide-react';
+import { Loader2, AlertTriangle, Camera } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import Image from 'next/image';
 
 const GoogleIcon = (props: React.SVGProps<SVGSVGElement>) => (
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="24px" height="24px" {...props}><path fill="#FFC107" d="M43.611,20.083H42V20H24v8h11.303c-1.649,4.657-6.08,8-11.303,8c-6.627,0-12-5.373-12-12c0-6.627,5.373-12,12-12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C12.955,4,4,12.955,4,24c0,11.045,8.955,20,20,20c11.045,0,20-8.955,20-20C44,22.659,43.862,21.35,43.611,20.083z" /><path fill="#FF3D00" d="M6.306,14.691l6.571,4.819C14.655,15.108,18.961,12,24,12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C16.318,4,9.656,8.337,6.306,14.691z" /><path fill="#4CAF50" d="M24,44c5.166,0,9.86-1.977,13.409-5.192l-6.19-5.238C29.211,35.091,26.715,36,24,36c-5.202,0-9.619-3.317-11.283-7.946l-6.522,5.025C9.505,39.556,16.227,44,24,44z" /><path fill="#1976D2" d="M43.611,20.083L43.595,20L42,20H24v8h11.303c-0.792,2.237-2.231,4.166-4.087,5.571l6.19,5.238C39.902,35.61,44,29.592,44,24C44,22.659,43.862,21.35,43.611,20.083z" /></svg>
@@ -29,51 +31,72 @@ const AuthForm = () => {
   const [otpSent, setOtpSent] = useState(false);
   const [loading, setLoading] = useState(false);
   const [confirmationResult, setConfirmationResult] = useState<ConfirmationResult | null>(null);
+  const fileInputRef = React.useRef<HTMLInputElement>(null);
 
   // Form state
   const [phoneNumber, setPhoneNumber] = useState('');
   const [otp, setOtp] = useState('');
   const [name, setName] = useState('');
   const [address, setAddress] = useState('');
+  const [profilePicture, setProfilePicture] = useState<File | null>(null);
+  const [preview, setPreview] = useState<string | null>(null);
+
 
   useEffect(() => {
-    if (isConfigured && app && typeof window !== 'undefined' && !window.recaptchaVerifier) {
+    if (typeof window !== 'undefined' && isConfigured && app && !window.recaptchaVerifier) {
       const auth = getAuth(app);
-      // It's important that the container is visible, but we can make it invisible with CSS.
-      // The RecaptchaVerifier will be appended to this container.
       const recaptchaContainer = document.getElementById('recaptcha-container');
       if (recaptchaContainer) {
-        window.recaptchaVerifier = new RecaptchaVerifier(auth, recaptchaContainer, {
-          'size': 'invisible',
-          'callback': (response: any) => {
-            // reCAPTCHA solved, allow signInWithPhoneNumber.
-          }
-        });
-        window.recaptchaVerifier.render();
+        try {
+          window.recaptchaVerifier = new RecaptchaVerifier(auth, recaptchaContainer, {
+            'size': 'invisible',
+            'callback': (response: any) => { /* reCAPTCHA solved */ },
+            'expired-callback': () => { /* Response expired */ }
+          });
+          window.recaptchaVerifier.render();
+        } catch (e) {
+          console.error("Recaptcha Verifier error", e);
+        }
       }
     }
   }, []);
+
+  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const selectedFile = event.target.files?.[0];
+    if (selectedFile) {
+        setProfilePicture(selectedFile);
+        const reader = new FileReader();
+        reader.onloadend = () => {
+            setPreview(reader.result as string);
+        };
+        reader.readAsDataURL(selectedFile);
+    }
+  };
 
   const handleSendOtp = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
 
-    if (!app) {
+    if (!isConfigured || !auth) {
         toast({ variant: 'destructive', title: 'Firebase Not Configured' });
         setLoading(false);
         return;
     }
     
-    const auth = getAuth(app);
-    const verifier = window.recaptchaVerifier;
+    let verifier = window.recaptchaVerifier;
     if (!verifier) {
-      toast({ variant: 'destructive', title: 'Recaptcha not initialized' });
-      setLoading(false);
-      return;
+       const recaptchaContainer = document.getElementById('recaptcha-container');
+       if (!recaptchaContainer) {
+           toast({ variant: 'destructive', title: 'Recaptcha container not found' });
+           setLoading(false);
+           return;
+       }
+       verifier = new RecaptchaVerifier(auth, recaptchaContainer, { size: 'invisible'});
+       window.recaptchaVerifier = verifier;
+       await verifier.render();
     }
       
     try {
-      // Ensure E.164 format, but assume Indian numbers for simplicity
       const formattedPhoneNumber = phoneNumber.startsWith('+91') ? phoneNumber : `+91${phoneNumber}`;
       const result = await signInWithPhoneNumber(auth, formattedPhoneNumber, verifier);
       setConfirmationResult(result);
@@ -100,11 +123,6 @@ const AuthForm = () => {
     setLoading(true);
     try {
       const userCredential = await confirmationResult.confirm(otp);
-      
-      if (activeTab === 'register' && db) {
-          await saveUserProfile(userCredential);
-      }
-
       toast({
         title: t('loginSuccessTitle'),
         description: t('loginSuccessDescription'),
@@ -121,19 +139,52 @@ const AuthForm = () => {
       setLoading(false);
     }
   };
-  
-  const saveUserProfile = async (userCredential: UserCredential) => {
-      if (!db) return;
+
+  const handleRegister = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!db || !storage || !auth) return;
+    setLoading(true);
+    try {
+      // Use a dummy email/password to create a user, as we are bypassing phone auth
+      // In a real app, you'd link this to a verified identity
+      const dummyEmail = `${phoneNumber}@farmguide.com`;
+      const userCredential = await createUserWithEmailAndPassword(auth, dummyEmail, `password-${phoneNumber}`);
       const user = userCredential.user;
+
+      let profilePictureUrl = '';
+      if (profilePicture) {
+        const storageRef = ref(storage, `profile_pictures/${user.uid}`);
+        await uploadBytes(storageRef, profilePicture);
+        profilePictureUrl = await getDownloadURL(storageRef);
+      }
+
       const userProfile = {
           uid: user.uid,
           name: name,
-          phoneNumber: user.phoneNumber || phoneNumber,
-          address: address
+          phoneNumber: phoneNumber,
+          address: address,
+          profilePictureUrl: profilePictureUrl,
       };
       await setDoc(doc(db, "users", user.uid), userProfile);
-  }
 
+      toast({
+        title: t('registrationSuccessTitle'),
+        description: t('registrationSuccessDescription'),
+      });
+      router.push('/dashboard');
+
+    } catch (error: any) {
+       console.error("Error registering user: ", error);
+       toast({
+        variant: 'destructive',
+        title: 'Registration Failed',
+        description: error.message,
+      });
+    } finally {
+        setLoading(false);
+    }
+  }
+  
   const handleGoogleSignIn = () => {
     if (!isConfigured) {
         toast({ variant: 'destructive', title: 'Firebase Not Configured' });
@@ -154,7 +205,7 @@ const AuthForm = () => {
                     <AlertTriangle className="h-4 w-4" />
                     <AlertTitle>Firebase Not Configured</AlertTitle>
                     <AlertDescription>
-                        Firebase API keys are missing. Please add your Firebase project configuration to a <code>.env.local</code> file to enable authentication.
+                        Firebase API keys are missing. Please add your Firebase project configuration to a <code>.env</code> file to enable authentication.
                     </AlertDescription>
                 </Alert>
             </CardContent>
@@ -194,10 +245,22 @@ const AuthForm = () => {
           </form>
         </TabsContent>
         <TabsContent value="register">
-          <form onSubmit={otpSent ? handleVerifyOtp : handleSendOtp}>
+          <form onSubmit={handleRegister}>
             <CardContent className="space-y-4 pt-6">
-              {!otpSent ? (
                 <>
+                  <div className="flex flex-col items-center space-y-2">
+                    <Label htmlFor="profile-picture-upload" className="cursor-pointer">
+                      <div className="w-24 h-24 rounded-full bg-muted flex items-center justify-center border-2 border-dashed relative">
+                        {preview ? (
+                          <Image src={preview} alt="Profile preview" fill className="rounded-full object-cover" />
+                        ) : (
+                          <Camera className="h-8 w-8 text-muted-foreground" />
+                        )}
+                      </div>
+                    </Label>
+                    <Input id="profile-picture-upload" type="file" accept="image/*" className="hidden" onChange={handleFileChange} ref={fileInputRef} />
+                    <Button type="button" variant="link" onClick={() => fileInputRef.current?.click()}>Upload Picture</Button>
+                  </div>
                   <div className="space-y-2">
                     <Label htmlFor="name">{t('fullName')}</Label>
                     <Input id="name" placeholder={t('enterFullName')} required value={name} onChange={(e) => setName(e.target.value)} />
@@ -207,22 +270,15 @@ const AuthForm = () => {
                     <Input id="phone-register" type="tel" placeholder={t('enterPhoneNumber')} required value={phoneNumber} onChange={(e) => setPhoneNumber(e.target.value)} />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="location">{t('location')}</Label>
-                    <Input id="location" placeholder={t('enterLocation')} required value={address} onChange={(e) => setAddress(e.target.value)} />
+                    <Label htmlFor="address">{t('location')}</Label>
+                    <Input id="address" placeholder={t('enterLocation')} required value={address} onChange={(e) => setAddress(e.target.value)} />
                   </div>
                 </>
-              ) : (
-                 <div className="space-y-2">
-                    <Label htmlFor="otp-register">{t('enterOtp')}</Label>
-                    <Input id="otp-register" type="text" inputMode="numeric" maxLength={6} placeholder="123456" required value={otp} onChange={(e) => setOtp(e.target.value)} />
-                    <p className="text-sm text-muted-foreground pt-2">An OTP was sent to {phoneNumber}.</p>
-                  </div>
-              )}
             </CardContent>
             <CardFooter>
               <Button type="submit" className="w-full" disabled={loading}>
                 {loading && <Loader2 className="animate-spin mr-2" />}
-                {otpSent ? t('verifyOtp') : t('sendOtp')}
+                Register Now
               </Button>
             </CardFooter>
           </form>

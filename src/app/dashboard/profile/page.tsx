@@ -1,40 +1,49 @@
 
 "use client";
 
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { doc, updateDoc } from 'firebase/firestore';
-import { db } from '@/lib/firebase';
+import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
+import { db, storage } from '@/lib/firebase';
 import { useUser, type UserProfile } from '@/contexts/user-context';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { User, MapPin, Phone, LogOut, Edit, Save, Loader2 } from 'lucide-react';
+import { User, MapPin, Phone, LogOut, Edit, Save, Loader2, Camera } from 'lucide-react';
 import { useLanguage } from '@/contexts/language-context';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useToast } from '@/hooks/use-toast';
+import Image from 'next/image';
 
 export default function ProfilePage() {
   const router = useRouter();
   const { t } = useLanguage();
   const { user, profile, loading, setProfile } = useUser();
   const { toast } = useToast();
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [isEditing, setIsEditing] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
-  const [formData, setFormData] = useState<Partial<UserProfile>>({
-    name: profile?.name || '',
-    address: profile?.address || '',
-  });
+  const [formData, setFormData] = useState<Partial<UserProfile>>({});
+  const [profilePictureFile, setProfilePictureFile] = useState<File | null>(null);
+  const [preview, setPreview] = useState<string | null>(null);
 
-  // Update form when profile data loads
-  useState(() => {
+
+  useEffect(() => {
     if (profile) {
-      setFormData({ name: profile.name, address: profile.address });
+      setFormData({ 
+        name: profile.name, 
+        address: profile.address,
+        profilePictureUrl: profile.profilePictureUrl
+      });
+      if (profile.profilePictureUrl) {
+        setPreview(profile.profilePictureUrl);
+      }
     }
-  });
+  }, [profile]);
 
 
   const handleLogout = () => {
@@ -43,8 +52,13 @@ export default function ProfilePage() {
 
   const handleEditToggle = () => {
     if (isEditing) {
-        // Reset form data if canceling edit
-        setFormData({ name: profile?.name, address: profile?.address });
+        setFormData({ 
+          name: profile?.name, 
+          address: profile?.address, 
+          profilePictureUrl: profile?.profilePictureUrl 
+        });
+        setPreview(profile?.profilePictureUrl || null);
+        setProfilePictureFile(null);
     }
     setIsEditing(!isEditing);
   };
@@ -54,23 +68,45 @@ export default function ProfilePage() {
     setFormData(prev => ({...prev, [id]: value}));
   }
 
+  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const selectedFile = event.target.files?.[0];
+    if (selectedFile) {
+        setProfilePictureFile(selectedFile);
+        const reader = new FileReader();
+        reader.onloadend = () => {
+            setPreview(reader.result as string);
+        };
+        reader.readAsDataURL(selectedFile);
+    }
+  };
+
   const handleSave = async () => {
-    if (!user || !db || !profile) return;
+    if (!user || !db || !profile || !storage) return;
     setIsSaving(true);
     try {
         const userDocRef = doc(db, 'users', user.uid);
+        
+        let profilePictureUrl = profile.profilePictureUrl;
+        if (profilePictureFile) {
+          const storageRef = ref(storage, `profile_pictures/${user.uid}`);
+          await uploadBytes(storageRef, profilePictureFile);
+          profilePictureUrl = await getDownloadURL(storageRef);
+        }
+
         const updatedData = {
             name: formData.name,
             address: formData.address,
+            profilePictureUrl: profilePictureUrl,
         };
+
         await updateDoc(userDocRef, updatedData);
         
-        // Update local profile state
-        const updatedProfile = { ...profile, ...updatedData };
-        setProfile(updatedProfile as UserProfile);
+        const updatedProfile: UserProfile = { ...profile, ...updatedData };
+        setProfile(updatedProfile);
 
         toast({ title: "Profile Updated", description: "Your details have been saved." });
         setIsEditing(false);
+        setProfilePictureFile(null);
     } catch (error) {
         console.error("Error updating profile: ", error);
         toast({ variant: 'destructive', title: "Update Failed", description: "Could not save your details." });
@@ -82,6 +118,8 @@ export default function ProfilePage() {
   if (loading) {
     return <ProfileSkeleton />;
   }
+
+  const avatarSrc = isEditing ? preview : profile?.profilePictureUrl;
 
   return (
     <div className="max-w-md mx-auto space-y-6">
@@ -95,14 +133,28 @@ export default function ProfilePage() {
       </div>
       <Card>
         <CardHeader className="items-center text-center">
-          <Avatar className="h-24 w-24 mb-4">
-            <AvatarImage src="https://picsum.photos/200" alt="Farmer John" data-ai-hint="farmer portrait" />
-            <AvatarFallback>{profile?.name?.substring(0, 2) || 'FJ'}</AvatarFallback>
-          </Avatar>
+            <div className="relative">
+                <Avatar className="h-24 w-24 mb-4">
+                    <AvatarImage src={avatarSrc || undefined} alt={profile?.name} />
+                    <AvatarFallback>{profile?.name?.substring(0, 2) || 'FJ'}</AvatarFallback>
+                </Avatar>
+                {isEditing && (
+                    <Button
+                        variant="outline"
+                        size="icon"
+                        className="absolute bottom-4 right-0 rounded-full h-8 w-8"
+                        onClick={() => fileInputRef.current?.click()}
+                    >
+                        <Camera className="h-4 w-4" />
+                    </Button>
+                )}
+                 <Input id="profile-picture-edit" type="file" accept="image/*" className="hidden" onChange={handleFileChange} ref={fileInputRef} />
+            </div>
+
           {isEditing ? (
             <div className="w-full px-6">
                 <Label htmlFor="name" className="sr-only">Name</Label>
-                <Input id="name" value={formData.name} onChange={handleInputChange} className="text-2xl font-semibold text-center" />
+                <Input id="name" value={formData.name || ''} onChange={handleInputChange} className="text-2xl font-semibold text-center" />
             </div>
           ) : (
             <CardTitle className="text-2xl">{profile?.name || 'Farmer John'}</CardTitle>
@@ -118,7 +170,7 @@ export default function ProfilePage() {
             {isEditing ? (
                 <div className="flex items-center gap-4">
                     <MapPin className="h-5 w-5 text-muted-foreground" />
-                    <Input id="address" value={formData.address} onChange={handleInputChange} placeholder="Your address" />
+                    <Input id="address" value={formData.address || ''} onChange={handleInputChange} placeholder="Your address" />
                 </div>
             ) : (
                 <div className="flex items-center gap-4">
@@ -130,8 +182,7 @@ export default function ProfilePage() {
         <CardFooter className="flex-col gap-4">
             <div className="w-full flex gap-2">
                 <Button onClick={handleEditToggle} variant={isEditing ? "secondary" : "default"} className="w-full">
-                    {isEditing ? <Save className="mr-2 h-4 w-4" /> : <Edit className="mr-2 h-4 w-4" />}
-                    {isEditing ? 'Cancel' : 'Edit Profile'}
+                    {isEditing ? 'Cancel' : <><Edit className="mr-2 h-4 w-4" /> Edit Profile</>}
                 </Button>
                 {isEditing && (
                     <Button onClick={handleSave} className="w-full" disabled={isSaving}>

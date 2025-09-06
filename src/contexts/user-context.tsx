@@ -3,7 +3,7 @@
 
 import React, { createContext, useState, useContext, useEffect, ReactNode } from 'react';
 import { onAuthStateChanged, type User } from 'firebase/auth';
-import { doc, getDoc, setDoc } from 'firebase/firestore';
+import { doc, getDoc } from 'firebase/firestore';
 import { auth, db } from '@/lib/firebase';
 
 export interface UserProfile {
@@ -12,6 +12,7 @@ export interface UserProfile {
   phoneNumber: string;
   address: string;
   email?: string;
+  profilePictureUrl?: string;
 }
 
 interface UserContextType {
@@ -49,8 +50,12 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
     return () => unsubscribe();
   }, []);
 
+  const updateUserProfile = (newProfile: UserProfile | null) => {
+    setProfile(newProfile);
+  }
+
   return (
-    <UserContext.Provider value={{ user, profile, loading, setProfile }}>
+    <UserContext.Provider value={{ user, profile, loading, setProfile: updateUserProfile }}>
       {children}
     </UserContext.Provider>
   );

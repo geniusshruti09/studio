@@ -30,7 +30,7 @@ const UserAvatar = () => {
     <DropdownMenu>
       <DropdownMenuTrigger>
         <Avatar className="h-9 w-9">
-          <AvatarImage src="https://picsum.photos/100" alt={profile?.name} data-ai-hint="farmer portrait" />
+          <AvatarImage src={profile?.profilePictureUrl} alt={profile?.name} />
           <AvatarFallback>{profile?.name?.substring(0, 2) || 'FJ'}</AvatarFallback>
         </Avatar>
       </DropdownMenuTrigger>
