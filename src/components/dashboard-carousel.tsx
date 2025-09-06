@@ -20,8 +20,8 @@ const carouselItems = [
     tip: "AI-driven suggestions for better yield",
     },
     {
-    image: "https://picsum.photos/id/1078/1200/400",
-    imageHint: "farmer in field",
+    image: "https://picsum.photos/seed/farmersphone/1200/400",
+    imageHint: "farmers smartphone",
     tip: "Connect with fellow farmers in your area",
     },
     {
