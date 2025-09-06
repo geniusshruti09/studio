@@ -25,8 +25,8 @@ const carouselItems = [
     tip: "Connect with fellow farmers in your area",
     },
     {
-    image: "https://picsum.photos/id/375/1200/400",
-    imageHint: "",
+    image: "https://www.foodformzansi.co.za/wp-content/uploads/2021/09/SustainableAgricultureTechnology-scaled-1-1140x570.jpg",
+    imageHint: "AgriForecasts",
     tip: "Get 7-day price forecasts for your crops",
     },
 ];

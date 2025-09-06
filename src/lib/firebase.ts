@@ -2,7 +2,7 @@
 // lib/firebase.ts
 import { initializeApp, getApp, getApps } from "firebase/app";
 import { getAuth } from "firebase/auth";
-import { getFirestore, enableIndexedDbPersistence, Firestore } from "firebase/firestore";
+import { getFirestore, enableIndexedDbPersistence, Firestore, initializeFirestore } from "firebase/firestore";
 import { getStorage } from "firebase/storage";
 
 const firebaseConfig = {
@@ -19,27 +19,30 @@ const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
 
 const auth = getAuth(app);
 const storage = getStorage(app);
-let db: Firestore;
 
-// Initialize Firestore with offline persistence, handling multi-tab scenario
+// Use a function to initialize Firestore and enable persistence
+// to prevent race conditions and re-initialization errors.
+let db: Firestore;
 try {
-  db = getFirestore(app);
-  enableIndexedDbPersistence(db)
-    .catch((err) => {
-      if (err.code === 'failed-precondition') {
-        // This error happens when multiple tabs are open.
-        // Persistence can only be enabled in one tab at a time.
-        console.warn("Firestore offline persistence failed to initialize. This can happen with multiple tabs open. The app will continue with persistence enabled in the primary tab.");
-      } else if (err.code === 'unimplemented') {
-        // Some browsers do not support IndexedDB.
-        console.warn("This browser does not support offline persistence for Firestore.");
-      }
-    });
-} catch (error) {
-    console.error("Error initializing Firestore:", error);
-    // Fallback to a non-persistent firestore instance if something else goes wrong.
     db = getFirestore(app);
+} catch (e) {
+    db = initializeFirestore(app, {
+        experimentalForceLongPolling: true,
+    });
 }
+
+enableIndexedDbPersistence(db)
+  .catch((err) => {
+    if (err.code == 'failed-precondition') {
+      // Multiple tabs open, persistence can only be enabled
+      // in one tab at a a time.
+      console.warn("Firestore offline persistence failed: multiple tabs open.");
+    } else if (err.code == 'unimplemented') {
+      // The current browser does not support all of the
+      // features required to enable persistence
+      console.warn("Firestore offline persistence is not supported in this browser.");
+    }
+  });
 
 
 export { app, auth, db, storage };
