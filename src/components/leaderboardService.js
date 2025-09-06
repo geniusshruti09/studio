@@ -2,6 +2,7 @@
 import { getFirebaseServices } from "@/lib/firebase";
 import { collection, query, orderBy, limit, getDocs } from "firebase/firestore";
 
+
 export async function getLeaderboard() {
   const { db } = await getFirebaseServices();
   const q = query(
