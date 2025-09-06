@@ -4,7 +4,7 @@
 import React, { createContext, useState, useContext, useEffect, ReactNode } from 'react';
 import { type User, onAuthStateChanged } from 'firebase/auth';
 import { doc, onSnapshot, Unsubscribe, setDoc, getDoc } from 'firebase/firestore';
-import { auth, db } from '@/lib/firebase';
+import { auth, getDb } from '@/lib/firebase';
 
 export interface UserProfile {
   uid: string;
@@ -40,7 +40,7 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
   }
 
   const createProfile = async (user: User, details?: Partial<UserProfile>): Promise<UserProfile | null> => {
-    if (!db) return null;
+    const db = await getDb();
     const userDocRef = doc(db, 'users', user.uid);
     const docSnap = await getDoc(userDocRef);
 
@@ -94,7 +94,8 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
 
       if (authUser) {
         setLoading(true);
-        if (db) {
+        
+        getDb().then(db => {
           const userDocRef = doc(db, 'users', authUser.uid);
           unsubscribeFromFirestore = onSnapshot(userDocRef, (docSnap) => {
             if (docSnap.exists()) {
@@ -109,9 +110,11 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
             console.error("Firestore snapshot error:", error);
             setLoading(false);
           });
-        } else {
-          setLoading(false);
-        }
+        }).catch(error => {
+            console.error("Failed to initialize Firestore:", error);
+            setLoading(false);
+        });
+
       } else {
         setProfile(null);
         setLoading(false);
