@@ -57,7 +57,7 @@ export default function DashboardCarousel() {
                 priority={index === 0}
               />
               <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
-                <h2 className="text-2xl md:text-4xl font-bold text-white text-center p-4">
+                <h2 className="text-2xl md:text-3xl font-bold text-white text-center p-4">
                   {item.tip}
                 </h2>
               </div>
@@ -65,8 +65,8 @@ export default function DashboardCarousel() {
           </CarouselItem>
         ))}
       </CarouselContent>
-      <CarouselPrevious className="absolute left-4 top-1/2 -translate-y-1/2 hidden md:flex" />
-      <CarouselNext className="absolute right-4 top-1/2 -translate-y-1/2 hidden md:flex" />
+      <CarouselPrevious className="hidden sm:flex" />
+      <CarouselNext className="hidden sm:flex" />
     </Carousel>
   )
 }
