@@ -13,14 +13,14 @@ const posts = [
   {
     user: 'Ramesh K.',
     avatar: 'https://picsum.photos/id/1011/50/50',
-    image: 'https://picsum.photos/seed/farmerwork/400/200',
+    image: 'https://images.stockcake.com/public/e/6/e/e6e4865c-08b7-4633-b428-f5658462485e_large/farmers-tending-crops-stockcake.jpg',
     imageHint: 'farmer working',
     text: 'My wheat crop is looking great this season!',
   },
   {
     user: 'Sunita M.',
     avatar: 'https://picsum.photos/id/1027/50/50',
-    image: 'https://picsum.photos/seed/tomatoharvest/400/200',
+    image: 'https://www.allaboutlean.com/wp-content/uploads/2021/11/Tomato-Harvest-Armenia.jpg',
     imageHint: 'tomato harvest',
     text: 'Just harvested my first batch of tomatoes. They are delicious!',
   },
