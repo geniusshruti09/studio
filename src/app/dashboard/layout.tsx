@@ -4,6 +4,7 @@ import Header from '@/components/header';
 import BottomNav from '@/components/bottom-nav';
 import AuthWrapper from './auth-wrapper';
 import FarmGuideChatbot from '@/components/farm-guide-chatbot';
+import { NotificationSidebar } from '@/components/notification-sidebar';
 
 export default function DashboardLayout({ children }: { children: ReactNode }) {
   return (
@@ -17,6 +18,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
         </main>
         <BottomNav />
         <FarmGuideChatbot />
+        <NotificationSidebar />
       </div>
     </AuthWrapper>
   );

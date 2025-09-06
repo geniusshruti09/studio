@@ -28,10 +28,11 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from '@/components/ui/chart';
 import { predictMarketPrices, type PredictMarketPricesOutput } from '@/ai/flows/predict-market-prices';
-import { Loader2 } from 'lucide-react';
+import { Loader2, BellPlus } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { format } from 'date-fns';
 import { useLanguage } from '@/contexts/language-context';
+import { useToast } from '@/hooks/use-toast';
 
 const formSchema = z.object({
   crop: z.string().min(1, 'Crop name is required.'),
@@ -42,6 +43,7 @@ export default function MarketPredictorClient() {
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<PredictMarketPricesOutput | null>(null);
   const { t, language } = useLanguage();
+  const { toast } = useToast();
 
   const chartConfig = {
     price: {
@@ -61,10 +63,27 @@ export default function MarketPredictorClient() {
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setLoading(true);
     setResult(null);
-    const prediction = await predictMarketPrices(values);
-    setResult(prediction);
-    setLoading(false);
+    try {
+      const prediction = await predictMarketPrices(values);
+      setResult(prediction);
+    } catch (error) {
+      toast({
+        variant: 'destructive',
+        title: 'Prediction Failed',
+        description: 'Could not fetch market predictions. Please try again later.',
+      });
+    } finally {
+      setLoading(false);
+    }
   }
+
+  const handleGetAlerts = () => {
+    const values = form.getValues();
+    toast({
+      title: 'Alerts Enabled',
+      description: `You will now receive notifications for ${values.crop} in ${values.location}.`,
+    });
+  };
 
   const formattedData = result?.predictions.map(p => ({
     ...p,
@@ -107,10 +126,14 @@ export default function MarketPredictorClient() {
                 )}
               />
             </CardContent>
-            <CardFooter>
+            <CardFooter className="flex-col sm:flex-row items-start sm:items-center gap-2">
               <Button type="submit" disabled={loading}>
                 {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 {t('predictPrices')}
+              </Button>
+              <Button type="button" variant="outline" onClick={handleGetAlerts} disabled={!form.formState.isValid}>
+                <BellPlus className="mr-2 h-4 w-4" />
+                Get Price Alerts
               </Button>
             </CardFooter>
           </form>
