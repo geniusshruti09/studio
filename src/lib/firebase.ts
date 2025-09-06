@@ -1,7 +1,7 @@
 
 import { initializeApp, getApps, getApp, type FirebaseOptions } from 'firebase/app';
 import { getAuth } from 'firebase/auth';
-import { getFirestore, enableIndexedDbPersistence, initializeFirestore } from 'firebase/firestore';
+import { getFirestore, enableIndexedDbPersistence } from 'firebase/firestore';
 import { getStorage } from 'firebase/storage';
 
 const firebaseConfig: FirebaseOptions = {
@@ -22,20 +22,20 @@ const isConfigured = isFirebaseConfigured(firebaseConfig);
 const app = isConfigured ? (getApps().length ? getApp() : initializeApp(firebaseConfig)) : null;
 
 let db = null;
+let auth = null;
+let storage = null;
+
 if (app) {
+    db = getFirestore(app);
+    auth = getAuth(app);
+    storage = getStorage(app);
     try {
-        db = initializeFirestore(app, {
-            localCache: { kind: 'persistent' }
-        });
-    } catch (e) {
-        // This can happen if firestore was already initialized.
-        // We can ignore this and just get the instance.
-        db = getFirestore(app);
+        enableIndexedDbPersistence(db);
+    } catch (error: any) {
+        if (error.code !== 'failed-precondition') {
+            console.error("Error enabling Firestore offline persistence:", error);
+        }
     }
 }
-
-
-const auth = app ? getAuth(app) : null;
-const storage = app ? getStorage(app) : null;
 
 export { app, auth, db, storage, isConfigured };
