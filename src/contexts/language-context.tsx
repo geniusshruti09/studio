@@ -48,6 +48,11 @@ const translations: Translations = {
     todaysWeather: "Today's Weather",
     clearSkies: "Clear Skies",
     rainfallChance: "Rainfall Chance: 5%",
+    weatherLocation: "Bhubaneswar, Odisha",
+    feelsLike: "Feels Like",
+    humidity: "Humidity",
+    wind: "Wind",
+    fiveDayForecast: "5-Day Forecast",
 
     // Quick Actions
     quickActions: "Quick Actions",
@@ -199,6 +204,11 @@ const translations: Translations = {
     todaysWeather: "आज का मौसम",
     clearSkies: "साफ आसमान",
     rainfallChance: "बारिश की संभावना: 5%",
+    weatherLocation: "भुवनेश्वर, ओडिशा",
+    feelsLike: "अनुभव",
+    humidity: "आर्द्रता",
+    wind: "हवा",
+    fiveDayForecast: "5-दिवसीय पूर्वानुमान",
 
     // Quick Actions
     quickActions: "त्वरित कार्रवाई",
@@ -350,6 +360,11 @@ const translations: Translations = {
     todaysWeather: "ଆଜିର ପାଣିପାଗ",
     clearSkies: "ନିର୍ମଳ ଆକାଶ",
     rainfallChance: "ବର୍ଷା ସମ୍ଭାବନା: 5%",
+    weatherLocation: "ଭୁବନେଶ୍ୱର, ଓଡ଼ିଶା",
+    feelsLike: "ଅନୁଭବ ହେଉଛି",
+    humidity: "ଆର୍ଦ୍ରତା",
+    wind: "ପବନ",
+    fiveDayForecast: "୫-ଦିନିଆ ପୂର୍ବାନୁମାନ",
 
     // Quick Actions
     quickActions: "ଶୀଘ୍ର କାର୍ଯ୍ୟ",
