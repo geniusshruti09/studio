@@ -3,7 +3,7 @@
 
 import React, { createContext, useState, useContext, useEffect, ReactNode } from 'react';
 import { onAuthStateChanged, type User } from 'firebase/auth';
-import { doc, getDoc, onSnapshot, type Firestore, type Unsubscribe } from 'firebase/firestore';
+import { doc, getDoc, onSnapshot, type Unsubscribe } from 'firebase/firestore';
 import { auth, db } from '@/lib/firebase';
 
 export interface UserProfile {
@@ -29,55 +29,27 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
 
+  // This effect handles auth state changes from Firebase
   useEffect(() => {
-    let unsubscribeFromFirestore: Unsubscribe | null = null;
-
     const unsubscribeFromAuth = onAuthStateChanged(auth, (currentUser) => {
+      setLoading(true);
       setUser(currentUser);
-      
-      // Clean up previous listener if it exists
-      if (unsubscribeFromFirestore) {
-        unsubscribeFromFirestore();
-        unsubscribeFromFirestore = null;
-      }
-
-      if (currentUser && db) {
-        setLoading(true);
-        const userDocRef = doc(db, 'users', currentUser.uid);
-        
-        // Use onSnapshot for real-time updates and offline resilience
-        unsubscribeFromFirestore = onSnapshot(userDocRef, (doc) => {
-          if (doc.exists()) {
-            setProfile(doc.data() as UserProfile);
-          } else {
-            setProfile(null);
-          }
-          setLoading(false);
-        }, (error) => {
-          console.error("Error fetching user profile with onSnapshot:", error);
-          setProfile(null);
-          setLoading(false);
-        });
-
-      } else {
-        // No user, so not loading and no profile
+      if (!currentUser) {
+        // If user logs out, clear profile and finish loading
         setProfile(null);
         setLoading(false);
       }
+      // If there is a user, we will rely on login/register flow to set the profile.
+      // We still set loading to false to unblock the UI.
+      setLoading(false);
     });
 
-    // Cleanup function
-    return () => {
-      unsubscribeFromAuth();
-      if (unsubscribeFromFirestore) {
-        unsubscribeFromFirestore();
-      }
-    };
+    return () => unsubscribeFromAuth();
   }, []);
 
   const updateUserProfile = (newProfile: UserProfile | null) => {
     setProfile(newProfile);
-  }
+  };
 
   return (
     <UserContext.Provider value={{ user, profile, loading, setProfile: updateUserProfile }}>
@@ -93,3 +65,5 @@ export const useUser = () => {
   }
   return context;
 };
+
+    

@@ -3,7 +3,7 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
-import { doc, updateDoc } from 'firebase/firestore';
+import { doc, updateDoc, getDoc } from 'firebase/firestore';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { db, storage } from '@/lib/firebase';
 import { useUser, type UserProfile } from '@/contexts/user-context';
@@ -42,11 +42,24 @@ export default function ProfilePage() {
       if (profile.profilePictureUrl) {
         setPreview(profile.profilePictureUrl);
       }
+    } else if (user && !profile) {
+      // If we have a user but no profile, try to fetch it once.
+      // This is a fallback in case the context is slow to populate.
+      const fetchProfile = async () => {
+        if (!user || !db) return;
+        const userDocRef = doc(db, 'users', user.uid);
+        const docSnap = await getDoc(userDocRef);
+        if (docSnap.exists()) {
+          setProfile(docSnap.data() as UserProfile);
+        }
+      };
+      fetchProfile();
     }
-  }, [profile]);
+  }, [profile, user, setProfile]);
 
 
   const handleLogout = () => {
+    setProfile(null); // Clear profile on logout
     router.push('/');
   };
 
@@ -81,14 +94,19 @@ export default function ProfilePage() {
   };
 
   const handleSave = async () => {
-    if (!user || !db || !profile || !storage) return;
+    // Because we are in test mode, user is null. We'll use the profile.uid
+    const userId = user?.uid || profile?.uid;
+    if (!userId || !db || !profile || !storage) {
+        toast({ variant: 'destructive', title: "Save Failed", description: "User session not found." });
+        return;
+    }
     setIsSaving(true);
     try {
-        const userDocRef = doc(db, 'users', user.uid);
+        const userDocRef = doc(db, 'users', userId);
         
         let profilePictureUrl = profile.profilePictureUrl;
         if (profilePictureFile) {
-          const storageRef = ref(storage, `profile_pictures/${user.uid}`);
+          const storageRef = ref(storage, `profile_pictures/${userId}`);
           await uploadBytes(storageRef, profilePictureFile);
           profilePictureUrl = await getDownloadURL(storageRef);
         }
@@ -102,7 +120,7 @@ export default function ProfilePage() {
         await updateDoc(userDocRef, updatedData);
         
         const updatedProfile: UserProfile = { ...profile, ...updatedData };
-        setProfile(updatedProfile);
+        setProfile(updatedProfile); // This is the key change to update the state immediately
 
         toast({ title: "Profile Updated", description: "Your details have been saved." });
         setIsEditing(false);
@@ -118,6 +136,27 @@ export default function ProfilePage() {
   if (loading) {
     return <ProfileSkeleton />;
   }
+  
+  if (!profile) {
+     return (
+       <div className="max-w-md mx-auto space-y-6 text-center">
+         <h1 className="text-2xl md:text-3xl font-bold font-headline text-foreground">
+           {t('myProfile')}
+         </h1>
+         <p className="text-muted-foreground">{t('manageAccount')}</p>
+         <Card>
+           <CardContent className="pt-6">
+              <p>Could not load profile. Please try logging out and back in.</p>
+              <Button onClick={handleLogout} variant="outline" className="w-full mt-4">
+                <LogOut className="mr-2 h-4 w-4" />
+                {t('logout')}
+              </Button>
+           </CardContent>
+         </Card>
+       </div>
+     );
+  }
+
 
   const avatarSrc = isEditing ? preview : profile?.profilePictureUrl;
 
@@ -160,7 +199,7 @@ export default function ProfilePage() {
             <CardTitle className="text-2xl">{profile?.name || 'Farmer John'}</CardTitle>
           )}
           
-          <CardDescription>{user?.email || 'No email provided'}</CardDescription>
+          <CardDescription>{(user?.email || profile?.email) || 'No email provided'}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
             <div className="flex items-center gap-4">
@@ -235,3 +274,5 @@ const ProfileSkeleton = () => (
         </Card>
     </div>
 )
+
+    

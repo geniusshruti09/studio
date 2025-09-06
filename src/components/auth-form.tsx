@@ -19,10 +19,12 @@ import {Label} from '@/components/ui/label';
 import {Tabs, TabsContent, TabsList, TabsTrigger} from '@/components/ui/tabs';
 import {useToast} from '@/hooks/use-toast';
 import {useLanguage} from '@/contexts/language-context';
-import {Loader2, AlertTriangle, Camera, TestTube} from 'lucide-react';
+import {Loader2, AlertTriangle, Camera, TestTube, User as UserIcon} from 'lucide-react';
 import {Alert, AlertDescription, AlertTitle} from '@/components/ui/alert';
 import Image from 'next/image';
 import { useUser } from '@/contexts/user-context';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+
 
 const GoogleIcon = (props: React.SVGProps<SVGSVGElement>) => (
   <svg
@@ -78,17 +80,16 @@ const AuthForm = () => {
   // Invisible reCAPTCHA
   useEffect(() => {
     if (!isConfigured || !auth) return;
+    if (window.recaptchaVerifier) return;
+    
     const verifier = new RecaptchaVerifier(auth, 'recaptcha-container', {
       size: 'invisible',
-      callback: (response: any) => {
-        // reCAPTCHA solved, allow signInWithPhoneNumber.
-      },
+      callback: (response: any) => {},
     });
-    // This makes the verifier available to other functions
     // @ts-ignore
     window.recaptchaVerifier = verifier;
   
-  }, [auth]);
+  }, []);
 
    const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const selectedFile = event.target.files?.[0];
@@ -125,13 +126,12 @@ const AuthForm = () => {
 
     // --- TEST MODE ---
     setLoading(true);
-    // Simulate OTP verification and user creation
-    const dummyUser = { uid: `test_${phoneNumber}`, email: `${phoneNumber}@test.com` } as User;
+    const dummyUser = { uid: `test_${phoneNumber}`, phoneNumber: phoneNumber, email: `${phoneNumber}@test.com` } as User & { phoneNumber: string };
     
     const userDocRef = doc(db, 'users', dummyUser.uid);
     const docSnap = await getDoc(userDocRef);
+
     if (!docSnap.exists()) {
-       // This is a new user, but since we are in login tab, we treat as error
        toast({
         variant: 'destructive',
         title: 'User not registered',
@@ -141,7 +141,8 @@ const AuthForm = () => {
       return;
     }
 
-    setProfile(docSnap.data() as any);
+    const userProfile = docSnap.data();
+    setProfile(userProfile as any); // Set profile in context
     toast({ title: "Test Mode: Login Successful" });
     router.push('/dashboard');
     setLoading(false);
@@ -167,7 +168,7 @@ const AuthForm = () => {
 
     // --- TEST MODE ---
     setLoading(true);
-    const dummyUser = { uid: `test_${phoneNumber}`, email: `${phoneNumber}@test.com` } as User;
+    const dummyUser = { uid: `test_${phoneNumber}`, phoneNumber: phoneNumber, email: `${phoneNumber}@test.com` } as User & { phoneNumber: string };
     
     let profilePictureUrl = '';
     if (profilePictureFile) {
@@ -186,7 +187,7 @@ const AuthForm = () => {
     const newUserProfile = {
         uid: dummyUser.uid,
         name: name,
-        phoneNumber: phoneNumber,
+        phoneNumber: dummyUser.phoneNumber,
         address: address,
         profilePictureUrl: profilePictureUrl,
         email: dummyUser.email,
@@ -194,7 +195,7 @@ const AuthForm = () => {
     
     try {
         await setDoc(doc(db, 'users', dummyUser.uid), newUserProfile);
-        setProfile(newUserProfile);
+        setProfile(newUserProfile); // Set profile in context
         toast({ title: "Registration Successful", description: "Your account has been created." });
         router.push('/dashboard');
     } catch (error) {
@@ -205,6 +206,7 @@ const AuthForm = () => {
     }
     // --- END TEST MODE ---
   };
+
 
   const renderLoginTab = () => (
     <CardContent className="space-y-4">
@@ -288,7 +290,7 @@ const AuthForm = () => {
             <div className="relative">
               <Avatar className="h-24 w-24">
                 <AvatarImage src={preview || undefined} alt="Profile Preview"/>
-                <AvatarFallback><User className="h-12 w-12" /></AvatarFallback>
+                <AvatarFallback><UserIcon className="h-12 w-12" /></AvatarFallback>
               </Avatar>
               <Button
                   variant="outline"
@@ -356,3 +358,5 @@ const AuthForm = () => {
 };
 
 export default AuthForm;
+
+    
