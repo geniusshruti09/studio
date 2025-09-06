@@ -13,7 +13,7 @@ const posts = [
   {
     user: 'Ramesh K.',
     avatar: 'https://picsum.photos/id/1011/50/50',
-    image: 'https://images.stockcake.com/public/e/6/e/e6e4865c-08b7-4633-b428-f5658462485e_large/farmers-tending-crops-stockcake.jpg',
+    image: 'https://picsum.photos/seed/farmer1/400/300',
     imageHint: 'farmer working',
     text: 'My wheat crop is looking great this season!',
   },
