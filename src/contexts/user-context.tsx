@@ -3,7 +3,7 @@
 
 import React, { createContext, useState, useContext, useEffect, ReactNode } from 'react';
 import { onAuthStateChanged, type User } from 'firebase/auth';
-import { doc, getDoc, type Firestore } from 'firebase/firestore';
+import { doc, getDoc, onSnapshot, type Firestore, type Unsubscribe } from 'firebase/firestore';
 import { auth, db } from '@/lib/firebase';
 
 export interface UserProfile {
@@ -30,36 +30,49 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
-      setLoading(true);
+    let unsubscribeFromFirestore: Unsubscribe | null = null;
+
+    const unsubscribeFromAuth = onAuthStateChanged(auth, (currentUser) => {
       setUser(currentUser);
-      if (currentUser && db) {
-        // @ts-ignore
-        if (db._isTerminated) {
-            console.error("Firestore instance is terminated. Cannot fetch profile.");
-            setProfile(null);
-            setLoading(false);
-            return;
-        }
-        try {
-            const userDocRef = doc(db, 'users', currentUser.uid);
-            const userDoc = await getDoc(userDocRef);
-            if (userDoc.exists()) {
-              setProfile(userDoc.data() as UserProfile);
-            } else {
-              setProfile(null);
-            }
-        } catch (error) {
-            console.error("Error fetching user profile:", error);
-            setProfile(null);
-        }
-      } else {
-        setProfile(null);
+      
+      // Clean up previous listener if it exists
+      if (unsubscribeFromFirestore) {
+        unsubscribeFromFirestore();
+        unsubscribeFromFirestore = null;
       }
-      setLoading(false);
+
+      if (currentUser && db) {
+        setLoading(true);
+        const userDocRef = doc(db, 'users', currentUser.uid);
+        
+        // Use onSnapshot for real-time updates and offline resilience
+        unsubscribeFromFirestore = onSnapshot(userDocRef, (doc) => {
+          if (doc.exists()) {
+            setProfile(doc.data() as UserProfile);
+          } else {
+            setProfile(null);
+          }
+          setLoading(false);
+        }, (error) => {
+          console.error("Error fetching user profile with onSnapshot:", error);
+          setProfile(null);
+          setLoading(false);
+        });
+
+      } else {
+        // No user, so not loading and no profile
+        setProfile(null);
+        setLoading(false);
+      }
     });
 
-    return () => unsubscribe();
+    // Cleanup function
+    return () => {
+      unsubscribeFromAuth();
+      if (unsubscribeFromFirestore) {
+        unsubscribeFromFirestore();
+      }
+    };
   }, []);
 
   const updateUserProfile = (newProfile: UserProfile | null) => {
