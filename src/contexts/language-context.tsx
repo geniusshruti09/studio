@@ -41,7 +41,7 @@ const translations: Translations = {
     odia: 'ଓଡ଼ିଆ (Odia)',
 
     // Dashboard
-    welcome: "Welcome, Farmer John!",
+    welcome: "Welcome, Farmer John",
     farmOverview: "Here's your farm's overview for today.",
 
     // Weather Widget
@@ -177,7 +177,7 @@ const translations: Translations = {
     odia: 'ଓଡ଼ିଆ (Odia)',
 
     // Dashboard
-    welcome: "नमस्ते, किसान जॉन!",
+    welcome: "नमस्ते, किसान जॉन",
     farmOverview: "आज के लिए आपके खेत का अवलोकन यहाँ है।",
 
     // Weather Widget
@@ -313,7 +313,7 @@ const translations: Translations = {
     odia: 'ଓଡ଼ିଆ (Odia)',
 
     // Dashboard
-    welcome: "ସ୍ୱାଗତ, କୃଷକ ଜନ୍!",
+    welcome: "ସ୍ୱାଗତ, କୃଷକ ଜନ୍",
     farmOverview: "ଆଜି ପାଇଁ ଆପଣଙ୍କ ଫାର୍ମର ସମୀକ୍ଷା ଏଠାରେ ଅଛି।",
 
     // Weather Widget
@@ -448,5 +448,3 @@ export const useLanguage = () => {
   }
   return context;
 };
-
-    
