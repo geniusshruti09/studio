@@ -12,6 +12,7 @@ import { translateCommunityPost } from '@/ai/flows/translate-community-posts';
 import { useToast } from '@/hooks/use-toast';
 import { useLanguage } from '@/contexts/language-context';
 import { useUser } from '@/contexts/user-context';
+import { Input } from '@/components/ui/input';
 
 const initialPosts = [
   {
@@ -240,4 +241,3 @@ export default function CommunityClient() {
     </div>
   );
 }
-
