@@ -9,6 +9,7 @@ import LanguageSwitcher from '@/components/language-switcher';
 import Logo from '@/components/logo';
 import { useUser } from '@/contexts/user-context';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Separator } from '@/components/ui/separator';
 
 export default function Home() {
   const { user, loading } = useUser();
