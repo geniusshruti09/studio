@@ -24,27 +24,14 @@ const app = isConfigured ? (getApps().length ? getApp() : initializeApp(firebase
 let db = null;
 if (app) {
     try {
-        // This will throw if it's already initialized with different settings.
-        // We initialize with persistence settings below.
-        db = getFirestore(app);
-    } catch (e) {
-         console.warn("Re-initializing Firestore to enable persistence.");
-    }
-
-    if (!db) {
         db = initializeFirestore(app, {
             localCache: { kind: 'persistent' }
         });
+    } catch (e) {
+        // This can happen if firestore was already initialized.
+        // We can ignore this and just get the instance.
+        db = getFirestore(app);
     }
-    
-    // It's safe to call this multiple times.
-    enableIndexedDbPersistence(db).catch((err) => {
-        if (err.code == 'failed-precondition') {
-            console.warn('Multiple tabs open, persistence can only be enabled in one tab at a time.');
-        } else if (err.code == 'unimplemented') {
-            console.warn('The current browser does not support all of the features required to enable persistence.');
-        }
-    });
 }
 
 
