@@ -40,6 +40,12 @@ const nextConfig: NextConfig = {
         hostname: 'www.cultyvate.com',
         port: '',
         pathname: '/**',
+      },
+      {
+        protocol: 'https',
+        hostname: 'www.foodformzansi.co.za',
+        port: '',
+        pathname: '/**',
       }
     ],
   },
