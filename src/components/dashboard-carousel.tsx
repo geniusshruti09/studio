@@ -14,21 +14,21 @@ import {
 } from "@/components/ui/carousel"
 
 const carouselItems = [
-  {
-    image: "https://picsum.photos/id/1015/1200/400",
-    imageHint: "wheat field",
-    tip: "Grow smarter with AI crop insights",
-  },
-  {
-    image: "https://picsum.photos/id/152/1200/400",
-    imageHint: "corn field",
-    tip: "Check today’s mandi price trends",
-  },
-  {
-    image: "https://picsum.photos/id/219/1200/400",
-    imageHint: "vegetable farming",
-    tip: "Your farm’s weather forecast is ready",
-  },
+    {
+    image: "https://picsum.photos/id/145/1200/400",
+    imageHint: "farmer tractor",
+    tip: "AI-driven suggestions for better yield",
+    },
+    {
+    image: "https://picsum.photos/id/370/1200/400",
+    imageHint: "paddy field",
+    tip: "Connect with fellow farmers in your area",
+    },
+    {
+    image: "https://picsum.photos/id/315/1200/400",
+    imageHint: "farmer technology",
+    tip: "Get 7-day price forecasts for your crops",
+    },
 ];
 
 export default function DashboardCarousel() {

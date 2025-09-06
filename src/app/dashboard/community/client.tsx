@@ -17,8 +17,8 @@ const initialPosts = [
     id: 1,
     user: 'Ramesh K.',
     avatar: 'https://picsum.photos/id/1011/50/50',
-    image: 'https://picsum.photos/seed/tomatoplant/600/400',
-    imageHint: 'tomato plant',
+    image: 'https://picsum.photos/id/1080/600/400',
+    imageHint: 'wheat field',
     originalText: 'My tomato plants are growing well this season! Using organic fertilizer.',
     translatedText: null as string | null,
     isTranslating: false,
@@ -28,8 +28,8 @@ const initialPosts = [
     id: 2,
     user: 'Sunita M.',
     avatar: 'https://picsum.photos/id/1027/50/50',
-    image: 'https://picsum.photos/seed/grain/600/400',
-    imageHint: 'wheat grain',
+    image: 'https://picsum.photos/id/211/600/400',
+    imageHint: 'strawberry basket',
     originalText: 'गेहूं की अच्छी फसल। भंडारण के लिए कोई सलाह?',
     translatedText: null,
     isTranslating: false,
@@ -39,8 +39,8 @@ const initialPosts = [
     id: 3,
     user: 'Deepak P.',
     avatar: 'https://picsum.photos/id/1005/50/50',
-    image: 'https://picsum.photos/seed/ricepaddy/600/400',
-    imageHint: 'paddy field',
+    image: 'https://picsum.photos/id/370/600/400',
+    imageHint: 'paddy field sunset',
     originalText: 'ମୋର ଧାନ ଫସଲରେ ଏକ ନୂଆ ପୋକ ଦେଖାଯାଉଛି। କିଛି ପ୍ରତିକାର ଅଛି କି?',
     translatedText: null,
     isTranslating: false,
@@ -131,7 +131,7 @@ export default function CommunityClient() {
         <CardHeader>
           <div className="flex items-center gap-3">
             <Avatar>
-              <AvatarImage src="https://picsum.photos/100" alt="Farmer John" />
+              <AvatarImage src="https://picsum.photos/id/431/100/100" alt="Farmer using phone" />
               <AvatarFallback>FJ</AvatarFallback>
             </Avatar>
             <Textarea placeholder={t('shareYourMind')} className="flex-grow" />
