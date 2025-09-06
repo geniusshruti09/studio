@@ -2,7 +2,7 @@
 "use client"
 
 import * as React from 'react';
-import { Pie, PieChart, Cell, Tooltip } from 'recharts';
+import { Pie, PieChart, Cell, Tooltip, LabelList } from 'recharts';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { ChartContainer, ChartTooltipContent } from '@/components/ui/chart';
 import type { ChartConfig } from '@/components/ui/chart';
@@ -68,24 +68,39 @@ const SoilHealthPassport = () => {
               strokeWidth={5}
             >
                 <LabelList
-                position="center"
-                content={({ viewBox }) => (
-                  <div
-                    style={{
-                      display: "flex",
-                      flexDirection: "column",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      height: "100%",
+                    dataKey="nutrient"
+                    position="center"
+                    content={({ viewBox }) => {
+                        if (viewBox && 'cx' in viewBox && 'cy' in viewBox) {
+                            return (
+                                <text
+                                    x={viewBox.cx}
+                                    y={viewBox.cy}
+                                    textAnchor="middle"
+                                    dominantBaseline="middle"
+                                >
+                                    <tspan
+                                        x={viewBox.cx}
+                                        y={(viewBox.cy || 0) - 10}
+                                        className="text-2xl font-bold fill-foreground"
+                                    >
+                                        Good
+                                    </tspan>
+                                    <tspan
+                                        x={viewBox.cx}
+                                        y={(viewBox.cy || 0) + 10}
+                                        className="text-sm fill-muted-foreground"
+                                    >
+                                        Overall Score
+                                    </tspan>
+                                </text>
+                            );
+                        }
                     }}
-                  >
-                    <span className="text-2xl font-bold">
-                      Good
-                    </span>
-                    <span className="text-sm text-muted-foreground">Overall Score</span>
-                  </div>
-                )}
-              />
+                />
+                 {soilData.map((entry) => (
+                    <Cell key={`cell-${entry.nutrient}`} fill={entry.fill} />
+                ))}
             </Pie>
           </PieChart>
         </ChartContainer>
@@ -103,9 +118,5 @@ const SoilHealthPassport = () => {
     </Card>
   );
 };
-
-// Re-add LabelList as it's not exported from recharts
-const LabelList = (props: any) => null;
-
 
 export default SoilHealthPassport;
