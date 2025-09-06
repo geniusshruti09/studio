@@ -80,11 +80,12 @@ const AuthForm = () => {
     let userProfile: UserProfile;
 
     if (!docSnap.exists()) {
-      // Create a new profile document
+      // For Google Sign-In, user.displayName and user.photoURL will be available.
+      // For email sign-up, they will come from the 'details' object.
       userProfile = {
         uid: user.uid,
         name: details?.name || user.displayName || 'New Farmer',
-        email: details?.email || user.email || '',
+        email: user.email || '',
         phoneNumber: details?.phoneNumber || user.phoneNumber || '',
         address: details?.address || '',
         profilePictureUrl: details?.profilePictureUrl || user.photoURL || '',
