@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { signOut } from 'firebase/auth';
 import { doc, updateDoc } from 'firebase/firestore';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
-import { auth, db, storage } from '@/lib/firebase';
+import { getFirebaseServices } from '@/lib/firebase';
 import { useUser, type UserProfile } from '@/contexts/user-context';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -48,6 +48,7 @@ export default function ProfilePage() {
 
 
   const handleLogout = async () => {
+    const { auth } = await getFirebaseServices();
     if (!auth) return;
     await signOut(auth);
     setProfile(null);
@@ -89,11 +90,12 @@ export default function ProfilePage() {
   };
 
   const handleSave = async () => {
-    if (!user || !profile || !storage || !db) {
+    if (!user || !profile) {
         toast({ variant: 'destructive', title: "Save Failed", description: "User session not found." });
         return;
     }
     setIsSaving(true);
+    const { db, storage } = await getFirebaseServices();
     try {
         const userDocRef = doc(db, 'users', user.uid);
         

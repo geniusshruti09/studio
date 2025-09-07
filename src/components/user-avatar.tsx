@@ -4,7 +4,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { signOut } from 'firebase/auth';
-import { auth } from '@/lib/firebase';
+import { getFirebaseServices } from '@/lib/firebase';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -24,6 +24,7 @@ const UserAvatar = () => {
   const { profile, setProfile } = useUser();
 
   const handleLogout = async () => {
+    const { auth } = await getFirebaseServices();
     if (!auth) return;
     try {
       await signOut(auth);

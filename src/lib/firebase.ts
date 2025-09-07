@@ -1,3 +1,4 @@
+
 // lib/firebase.ts
 import { initializeApp, getApp, getApps, type FirebaseApp } from "firebase/app";
 import { getAuth, type Auth } from "firebase/auth";
@@ -57,7 +58,7 @@ export const getFirebaseServices = () => firebaseReadyPromise;
 // For components that need synchronous access after initial load,
 // you can export the services directly. But be cautious.
 export const { app, auth, db, storage } = {
-  app: getApp(),
+  app: !getApps().length ? initializeApp(firebaseConfig) : getApp(),
   auth: getAuth(),
   db: getFirestore(),
   storage: getStorage()

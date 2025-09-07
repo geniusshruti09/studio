@@ -4,7 +4,9 @@
 import React, { createContext, useState, useContext, useEffect, ReactNode } from 'react';
 import { type User, onAuthStateChanged } from 'firebase/auth';
 import { doc, onSnapshot, Unsubscribe, setDoc, getDoc, type Firestore } from 'firebase/firestore';
-import { getFirebaseServices, type auth, type db } from '@/lib/firebase';
+import { getFirebaseServices } from '@/lib/firebase';
+import type { Auth } from 'firebase/auth';
+import type { FirebaseStorage } from 'firebase/storage';
 
 export interface UserProfile {
   uid: string;
@@ -29,7 +31,7 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<User | null>(null);
   const [profile, setProfileState] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
-  const [firebaseServices, setFirebaseServices] = useState<{ auth: typeof auth; db: typeof db } | null>(null);
+  const [firebaseServices, setFirebaseServices] = useState<{ auth: Auth; db: Firestore; storage: FirebaseStorage } | null>(null);
 
   useEffect(() => {
     getFirebaseServices().then(setFirebaseServices).catch(console.error);

@@ -10,7 +10,7 @@ import {
   signInWithPopup,
 } from "firebase/auth";
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
-import { auth, storage } from "@/lib/firebase";
+import { getFirebaseServices } from "@/lib/firebase";
 import { useUser } from "@/contexts/user-context";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
@@ -89,6 +89,7 @@ const AuthForm: React.FC = () => {
   // Google Sign-In
   const handleGoogleSignIn = async () => {
     setLoading(true);
+    const { auth } = await getFirebaseServices();
     const provider = new GoogleAuthProvider();
     try {
       const result = await signInWithPopup(auth, provider);
@@ -105,6 +106,7 @@ const AuthForm: React.FC = () => {
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
+    const { auth } = await getFirebaseServices();
     try {
       await signInWithEmailAndPassword(auth, email, password);
       router.push("/dashboard");
@@ -119,6 +121,7 @@ const AuthForm: React.FC = () => {
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
+    const { auth, storage } = await getFirebaseServices();
     try {
       const userCredential = await createUserWithEmailAndPassword(auth, email, password);
       const user = userCredential.user;
